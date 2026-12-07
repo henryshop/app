@@ -780,14 +780,38 @@ function renderMsgs(){
   el.scrollTop=el.scrollHeight;
 }
 function upd(){setAv($('c-av'),C.photo,C.name);$('c-name').textContent=C.name;if($('c-cnt'))$('c-cnt').textContent=''}
+var chatHistoryPushed=false, closingFromPopstate=false;
+function closeChatView(){
+  $('chat').hidden=true;document.body.style.overflow='';close();updBadge();
+}
 function openChat(){
+  var wasHidden=$('chat').hidden;
   $('chat').hidden=false;document.body.style.overflow='hidden';
+  if(wasHidden&&!chatHistoryPushed){
+    try{history.pushState({vendasChat:true},'');chatHistoryPushed=true}catch(e){}
+  }
   if(!C.hist.length)C.hist.push({r:'b',t:greet(false)});
   var u=unseen();
   if(u.length){C.hist.push({r:'b',t:sy('Avisos, '+C.callMe+':','Olha, tenho uns avisos pra você:','Ó, tem coisa pra ver:')+em('🔔')+'\n'+u.map(function(a){return '• '+a.t}).join('\n')});u.forEach(function(a){C.seen.push(a.k)})}
   saveChat();upd();renderMsgs();updBadge();
 }
-function closeChat(){$('chat').hidden=true;document.body.style.overflow='';close();updBadge()}
+function closeChat(){
+  closeChatView();
+  if(chatHistoryPushed&&!closingFromPopstate){
+    chatHistoryPushed=false;
+    try{history.back()}catch(e){}
+  }else{
+    chatHistoryPushed=false;
+  }
+}
+window.addEventListener('popstate',function(){
+  if(!$('chat').hidden){
+    closingFromPopstate=true;
+    chatHistoryPushed=false;
+    closeChatView();
+    setTimeout(function(){closingFromPopstate=false},0);
+  }
+});
 function setTypingLock(v){
   isTyping=v;
   $('c-send').disabled=v;
