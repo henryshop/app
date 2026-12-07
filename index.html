@@ -22,7 +22,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui
 main{max-width:520px;margin:0 auto;padding:24px 20px 170px}
 body.gerenciamento main{padding-bottom:170px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}h1{color:#00b84d;text-shadow:0 0 14px rgba(0,184,77,.55),0 0 3px rgba(0,184,77,.5)}
+.sub{display:flex;align-items:center;gap:10px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;color:#00b84d;text-shadow:0 0 14px rgba(0,184,77,.55),0 0 3px rgba(0,184,77,.5)}
 .pill{background:none;border:1px solid var(--gd);color:var(--g);border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;display:none}
 #ios{display:none;font-size:12.5px;color:var(--muted);background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:20px}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:20px}
@@ -59,7 +60,7 @@ svg{width:100%;height:auto;display:block}svg text{font-family:inherit;font-varia
 footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:40px}
 footer button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:6px}
 .fab{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));right:max(20px,calc(50% - 240px));z-index:10;background:var(--g);color:#000;border:0;border-radius:999px;padding:16px 24px;font:inherit;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,230,118,.25);cursor:pointer}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:25}
 .ov.on{display:flex}
 .sheet{background:var(--s1);border:1px solid var(--line2);border-radius:24px 24px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px 20px calc(84px + env(safe-area-inset-bottom,0px))}
 .sheet h3{margin:0 0 18px;font-size:18px;font-weight:600;letter-spacing:-.01em}
@@ -101,33 +102,55 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 .lv{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
 .lv.lp{color:var(--g)}.lv.ln{color:var(--red)}
 .dl.dim{font-size:13px}.dl.dim b{color:var(--muted);font-weight:500}
+
 /* CHAT:INÍCIO */
-.chatbtn{display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--gd);color:var(--g);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chatbtn{position:relative;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--gd);color:var(--g);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .chatbtn svg,.cb svg,.csend svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.cbadge{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--g);color:#000;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,230,118,.45);animation:pulseBadge 2s infinite}
+.cbadge[hidden]{display:none}
+@keyframes pulseBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.chat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .chat[hidden]{display:none}
 .ct{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);max-width:520px;width:100%;margin:0 auto}
 .cb{background:none;border:0;color:var(--text);padding:8px;cursor:pointer;display:grid;place-items:center}
-.cid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.cid{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
 .cid b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cid small{font-size:11px;color:var(--muted)}
-.av{width:52px;height:52px;border-radius:50%;background:#0f3d25 center/cover no-repeat;color:var(--g);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
-.av.big{width:72px;height:72px;font-size:28px}
-.coff{max-width:520px;width:calc(100% - 40px);margin:12px auto 0;background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.35);color:#ff8a8a;border-radius:12px;padding:10px 12px;font-size:13px}
-.coff[hidden]{display:none}
+.cid small{font-size:11px;color:var(--g)}
+.av{width:44px;height:44px;border-radius:50%;background:#0f3d25 center/cover no-repeat;color:var(--g);display:grid;place-items:center;font-size:19px;font-weight:700;flex:none}
+.av.big{width:68px;height:68px;font-size:26px}
 .cm{flex:1;overflow-y:auto;max-width:520px;width:100%;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
-.mb{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+.mb{max-width:86%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
 .mb.b{align-self:flex-start;background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .mb.u{align-self:flex-end;background:#0f3d25;color:#eafff3;border-bottom-right-radius:6px}
 .mb.s{align-self:center;max-width:92%;background:none;color:var(--muted);font-size:12.5px;text-align:center}
-.cin{display:flex;gap:10px;max-width:520px;width:100%;margin:0 auto;padding:10px 20px calc(64px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.mcard{margin-top:10px;background:#0d0d0d;border:1px solid var(--line2);border-radius:14px;padding:12px}
+.mcard-t{font-size:12px;font-weight:600;color:var(--g);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.mbar-row{margin-bottom:8px}
+.mbar-row:last-child{margin-bottom:0}
+.mbar-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.mbar-lbl b{color:var(--text);font-weight:600}
+.mbar-track{height:7px;background:#1e1e1e;border-radius:999px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:999px;background:var(--g)}
+.mbar-fill.cost{background:#64b5f6}
+.mbar-fill.diff{background:#ffd54f}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mgrid div{background:#141414;border-radius:10px;padding:8px 10px}
+.mgrid small{display:block;font-size:10.5px;color:var(--muted)}
+.mgrid b{display:block;font-size:13px;color:var(--text);margin-top:2px}
+.cchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:520px;width:100%;margin:0 auto;padding:8px 20px 2px}
+.cchip{flex:none;background:var(--s1);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.cchip:active{border-color:var(--g);color:var(--g)}
+.cin{display:flex;gap:10px;max-width:520px;width:100%;margin:0 auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
 .cin input{flex:1;border-radius:999px;padding:13px 18px}
 .csend{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--g);color:#000;cursor:pointer;display:grid;place-items:center}
-.csend:disabled{opacity:.5}
 .gav{display:flex;align-items:center;gap:16px}.gbt{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .up{background:var(--s2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--text);margin:0;cursor:pointer}
 .lnk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
-#g-per{min-height:110px;font-size:15px;font-family:inherit}
+.pmode{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.pmopt{display:flex;align-items:flex-start;gap:10px;background:var(--s2);border:1px solid var(--line2);border-radius:14px;padding:12px;cursor:pointer;text-align:left;color:var(--text);font:inherit}
+.pmopt.on{border-color:var(--g);background:rgba(0,230,118,.07)}
+.pmopt b{display:block;font-size:14px;font-weight:600}
+.pmopt small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 /* CHAT:FIM */
 </style>
 </head>
@@ -135,8 +158,7 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 <main>
   <header>
     <div class="sub"><h1>Vendas</h1><button class="pill" id="install" data-act="install">Instalar</button></div>
-    <!-- CHAT:INÍCIO --><button class="chatbtn" data-act="chat" aria-label="Abrir chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat</button><!-- CHAT:FIM -->
-    
+    <!-- CHAT:INÍCIO --><button class="chatbtn" data-act="chat" aria-label="Abrir chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat<span class="cbadge" id="c-badge" hidden>1</span></button><!-- CHAT:FIM -->
   </header>
   <div id="ios">Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</div>
   <div id="app"></div>
@@ -150,10 +172,15 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 <button class="fab" id="fab" data-act="add">+ Registrar</button>
 <!-- CHAT:INÍCIO -->
 <section id="chat" class="chat" hidden>
-  <div class="ct"><button class="cb" data-act="chat-close" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="cid"><div class="av" id="c-av"></div><b id="c-name"></b><small id="c-cnt"></small></div><button class="cb" data-act="chat-gear" aria-label="Configurações do chat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-  <div class="coff" id="c-off" hidden>Sem internet. O chat precisa de conexão; o resto do app funciona normal.</div>
+  <div class="ct"><button class="cb" data-act="chat-close" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="cid"><div class="av" id="c-av"></div><b id="c-name"></b><small id="c-sub"></small></div><button class="cb" data-act="chat-gear" aria-label="Configurações do chat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="cm" id="c-msgs"></div>
-  <div class="cin"><input id="c-in" placeholder="Escreva uma mensagem" autocomplete="off"><button class="csend" id="c-send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+  <div class="cchips" id="c-chips">
+    <button type="button" class="cchip" data-q="Gráfico detalhado desse mês">📊 Gráfico do mês</button>
+    <button type="button" class="cchip" data-q="Como foi esse mês comparado com o mês passado?">📈 Mês vs passado</button>
+    <button type="button" class="cchip" data-q="Qual item está parado há mais dias no estoque?">⏳ Item parado</button>
+    <button type="button" class="cchip" data-q="Quantas compras eu já fiz esse mês?">🛒 Compras do mês</button>
+  </div>
+  <div class="cin"><input id="c-in" placeholder="Pergunte sobre vendas, estoque, gráficos..." autocomplete="off"><button class="csend" id="c-send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
 </section>
 <!-- CHAT:FIM -->
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -314,6 +341,7 @@ function render(){
   $('clearBtn').style.display=S.demo?'inline':'none';
   document.body.className=tab;
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.v===tab)});
+  refreshBadge();
 }
 function itemSheet(id){
   var i=find(id);if(!i)return;var v=i.type==='venda',r=[['Data',fd(i.date)]];
@@ -392,10 +420,52 @@ function confirmSheet(msg,label,fn){
   $('yes').onclick=function(){fn();save();close();render()};
 }
 
+// ===== CHAT OFFLINE INTELIGENTE:INÍCIO =====
+var CK='vendas:chat:v2';
+function defaultChat(){
+  return {
+    name:'Sócio Bot',
+    photo:'',
+    callMe:'chefe',
+    mode:'socio', // 'serio' | 'socio' | 'despojado'
+    emojis:'medio', // 'nenhum' | 'medio' | 'alto'
+    laugh:'kkk', // 'nenhuma' | 'kkk' | 'haha'
+    notes:[],
+    mem:{period:null,topic:null},
+    alertSeenDay:'',
+    hist:[]
+  };
+}
+function loadChat(){
+  var d=defaultChat();
+  try{
+    var r=JSON.parse(localStorage.getItem(CK));
+    if(!r){
+      var old=JSON.parse(localStorage.getItem('vendas:chat'));
+      if(old&&typeof old==='object')r=old;
+    }
+    if(r&&typeof r==='object'){
+      Object.keys(d).forEach(function(k){if(r[k]!==undefined)d[k]=r[k]});
+    }
+  }catch(e){}
+  if(!Array.isArray(d.hist))d.hist=[];
+  if(!Array.isArray(d.notes))d.notes=[];
+  if(!d.mem||typeof d.mem!=='object')d.mem={period:null,topic:null};
+  if(['serio','socio','despojado'].indexOf(d.mode)<0)d.mode='socio';
+  if(['nenhum','medio','alto'].indexOf(d.emojis)<0)d.emojis='medio';
+  if(['nenhuma','kkk','haha'].indexOf(d.laugh)<0)d.laugh='kkk';
+  if(!String(d.callMe||'').trim())d.callMe='chefe';
+  if(!String(d.name||'').trim())d.name='Sócio Bot';
+  return d;
+}
+var C=loadChat();
+function saveChat(){C.hist=C.hist.slice(-50);C.notes=C.notes.slice(-30);try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+
 function backup(mode){
   if(mode==='export'){
-    open('<h3>Exportar backup</h3><textarea id="bk" readonly>'+esc(JSON.stringify(S,null,1))+'</textarea>'+
-      '<p class="note">Copie o texto e guarde em um arquivo .json (ou em suas notas) para restaurar depois.</p>'+
+    var payload={demo:S.demo,items:S.items,chatConfig:{name:C.name,photo:C.photo,callMe:C.callMe,mode:C.mode,emojis:C.emojis,laugh:C.laugh,notes:C.notes}};
+    open('<h3>Exportar backup</h3><textarea id="bk" readonly>'+esc(JSON.stringify(payload,null,1))+'</textarea>'+
+      '<p class="note">Inclui registros de compras, vendas e configurações/anotações do chat.</p>'+
       '<div class="acts"><button data-act="close">Fechar</button><button class="ok" id="cp">Copiar</button></div>');
     $('cp').onclick=function(){
       var t=$('bk');t.select();
@@ -405,12 +475,24 @@ function backup(mode){
   }else{
     open('<h3>Importar backup</h3><label>Escolher arquivo .json</label><input type="file" id="bf" accept=".json,application/json">'+
       '<label>ou cole o conteúdo aqui</label><textarea id="bk" placeholder="{ ... }"></textarea>'+
-      '<p class="note">A importação substitui os dados atuais.</p><div id="err" class="note" style="color:var(--red)"></div>'+
+      '<p class="note">A importação substitui os dados atuais e restaura configurações do chat se houver.</p><div id="err" class="note" style="color:var(--red)"></div>'+
       '<div class="acts"><button data-act="close">Cancelar</button><button class="ok" id="go">Importar</button></div>');
     $('bf').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('bk').value=r.result};r.readAsText(f)};
     $('go').onclick=function(){
       try{var d=JSON.parse($('bk').value);if(!d||!Array.isArray(d.items))throw 0;
-        S={demo:false,items:d.items.filter(function(i){return i&&(i.type==='compra'||i.type==='venda')&&i.date})};save();close();render();
+        S={demo:false,items:d.items.filter(function(i){return i&&(i.type==='compra'||i.type==='venda')&&i.date})};
+        if(d.chatConfig&&typeof d.chatConfig==='object'){
+          var cc=d.chatConfig;
+          if(cc.name)C.name=String(cc.name);
+          if(cc.photo!==undefined)C.photo=String(cc.photo||'');
+          if(cc.callMe)C.callMe=String(cc.callMe);
+          if(['serio','socio','despojado'].indexOf(cc.mode)>=0)C.mode=cc.mode;
+          if(['nenhum','medio','alto'].indexOf(cc.emojis)>=0)C.emojis=cc.emojis;
+          if(['nenhuma','kkk','haha'].indexOf(cc.laugh)>=0)C.laugh=cc.laugh;
+          if(Array.isArray(cc.notes))C.notes=cc.notes;
+          saveChat();
+        }
+        save();close();render();
       }catch(e){$('err').textContent='Arquivo inválido. Verifique o conteúdo do backup.'}
     };
   }
@@ -419,9 +501,9 @@ function backup(mode){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.dataset.act,id=b.dataset.id;
-  if(a==='chat')openChat();/*CHAT*/
-  else if(a==='chat-close')closeChat();/*CHAT*/
-  else if(a==='chat-gear')gearSheet();/*CHAT*/
+  if(a==='chat')openChat();
+  else if(a==='chat-close')closeChat();
+  else if(a==='chat-gear')gearSheet();
   else if(a==='tab'){tab=b.dataset.v;window.scrollTo(0,0);render()}
   else if(a==='item')itemSheet(id);
   else if(a==='add')menu();
@@ -442,105 +524,618 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('change',function(e){if(e.target.id==='msel'){selMonth=e.target.value;render()}});
 
-// ===== CHAT:INÍCIO =====
-var CK='vendas:chat',tmp=[],busy=false;
-function loadChat(){
-  var d={name:'Jarvis',photo:'',persona:'Seja um funcionário prestativo, direto e simpático. Respostas curtas.',callMe:'chefe',limit:100,day:'',used:0,hist:[]};
-  try{var r=JSON.parse(localStorage.getItem(CK));if(r&&typeof r==='object')Object.keys(r).forEach(function(k){d[k]=r[k]})}catch(e){}
-  if(!Array.isArray(d.hist))d.hist=[];
-  if(!(d.limit>0))d.limit=100;
-  if(d.persona==='Trate o usuário por "chefe" ou "senhor", como um funcionário prestativo, direto e simpático. Respostas curtas.')d.persona='Seja um funcionário prestativo, direto e simpático. Respostas curtas.';
-  if(!String(d.callMe||'').trim())d.callMe='chefe';
-  return d;
-}
-var C=loadChat();
-function saveChat(){C.hist=C.hist.slice(-40);try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
-function usedToday(){if(C.day!==today()){C.day=today();C.used=0;saveChat()}return C.used}
-function setAv(el,photo,name){var ok=photo&&String(photo).indexOf('data:image/')===0;el.style.backgroundImage=ok?'url("'+photo+'")':'';el.textContent=ok?'':String(name||'?').trim().charAt(0).toUpperCase()}
+// ---------- Lógica e helpers do Bot Offline ----------
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s?%]/g,' ').replace(/\s+/g,' ').trim()}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function dbt(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)}
-function prevYm(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
-function mstat(mm){
-  var s=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===mm}),b=S.items.filter(function(i){return i.type==='compra'&&i.date.slice(0,7)===mm});
-  return {v:s.length,c:b.length,fat:sum(s,function(x){return x.price}),lu:sum(s,profit),inv:sum(b,function(x){return x.cost})};
-}
-function mline(l,m){return l+': '+m.v+' vendas, '+m.c+' compras, faturado '+money(m.fat)+', lucro '+money(m.lu)+', investido em compras '+money(m.inv)+'.'}
+function addDays(s,n){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function prevYm(base){var p=(base||ym()).split('-').map(Number),d=new Date(p[0],p[1]-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function newer(a,b){return b.date.localeCompare(a.date)||b.id-a.id}
-function buildContext(){
-  var t=today(),cur=mstat(ym()),prv=mstat(prevYm()),L=[];
-  var vs=S.items.filter(function(i){return i.type==='venda'}),bs=S.items.filter(function(i){return i.type==='compra'});
-  L.push('Hoje: '+fd(t)+'.');
-  L.push(mline('Mês atual ('+mlabel(ym())+')',cur));
-  L.push(mline('Mês passado ('+mlabel(prevYm())+')',prv));
-  L.push('Diferença do mês atual para o passado: vendas '+(cur.v-prv.v)+', compras '+(cur.c-prv.c)+', lucro '+money(cur.lu-prv.lu)+' ('+(prv.lu>0?Math.round((cur.lu-prv.lu)/prv.lu*100)+'%':'sem base de comparação')+').');
-  L.push('Metas de lucro do mês: R$ 1.000 ('+Math.max(0,Math.round(cur.lu/10))+'%) e R$ 2.000 ('+Math.max(0,Math.round(cur.lu/20))+'%).');
-  L.push('Histórico total: '+vs.length+' vendas, lucro líquido '+money(sum(vs,profit))+', retornado '+money(sum(vs,function(x){return x.price}))+', investido em compras '+money(sum(bs,function(x){return x.cost}))+'.');
-  var st=bs.filter(function(x){return !x.sold}).sort(function(a,b){return a.date.localeCompare(b.date)});
-  L.push('Em estoque: '+st.length+' itens, custo total '+money(sum(st,function(x){return x.cost}))+(st.length?'. Itens: '+st.slice(0,15).map(function(x){return x.name+' (comprado em '+fd(x.date)+', há '+dbt(x.date,t)+' dias, custo '+money(x.cost)+(x.note?', obs: '+x.note:'')+')'}).join('; '):'')+'.');
-  var ls=vs.slice().sort(newer)[0];
-  L.push(ls?'Última venda: '+ls.name+' em '+fd(ls.date)+' (há '+dbt(ls.date,t)+' dias), lucro '+money(profit(ls))+'.':'Ainda não há vendas registradas.');
-  var rec=S.items.slice().sort(newer).slice(0,8).map(function(x){return (x.type==='venda'?'Venda ':'Compra ')+x.name+' em '+fd(x.date)+(x.type==='venda'?' por '+money(x.price)+' (lucro '+money(profit(x))+')':' por '+money(x.cost))}).join('; ');
-  if(rec)L.push('Últimas movimentações: '+rec+'.');
-  return L.join('\n');
+function older(a,b){return a.date.localeCompare(b.date)||a.id-b.id}
+
+function em(type){
+  if(C.emojis==='nenhum')return '';
+  var map={
+    wave:['👋','🤝','⚡'],
+    money:['💰','💸','📈'],
+    fire:['🔥','🚀','💪'],
+    alert:['⏳','⚠️','👀'],
+    chart:['📊','📉','🧾'],
+    ok:['✅','👌','🎯'],
+    note:['📝','📌','💡']
+  };
+  var list=map[type]||['✨'];
+  if(C.emojis==='medio')return ' '+list[0];
+  return ' '+list[0]+(list[1]?' '+list[1]:'');
 }
-function greet(){
-  var ls=S.items.filter(function(i){return i.type==='venda'}).sort(newer)[0],t='Olá, '+C.callMe+'! Às suas ordens.';
-  if(ls){var n=dbt(ls.date,today());t+=' Sua última venda foi '+(n<=0?'hoje':n===1?'ontem':'há '+n+' dias')+' ('+ls.name+').'+(n>=1?' Achou algum item para comprar de ontem para hoje?':'')}
-  else t+=' Ainda não há vendas registradas. Quer começar por uma compra?';
-  return t;
+function ri(){
+  if(C.laugh==='nenhuma')return '';
+  if(C.laugh==='haha')return ' haha';
+  return ' kkk';
 }
-function bub(m){return '<div class="mb '+(m.r==='u'?'u':m.r==='s'?'s':'b')+'">'+esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</div>'}
-function renderMsgs(){var el=$('c-msgs');el.innerHTML=C.hist.map(bub).join('')+tmp.map(bub).join('');el.scrollTop=el.scrollHeight}
-function netUI(){$('c-off').hidden=navigator.onLine}
-function upd(){setAv($('c-av'),C.photo,C.name);$('c-name').textContent=C.name;$('c-cnt').textContent=usedToday()+' de '+C.limit+' hoje'}
+function modeLabel(){
+  if(C.mode==='serio')return 'Modo Sério / Funcionário';
+  if(C.mode==='despojado')return 'Modo Despojado / Informal';
+  return 'Modo Amigo / Sócio';
+}
+function tone(serio,socio,despojado){
+  if(C.mode==='serio')return serio;
+  if(C.mode==='despojado')return despojado;
+  return socio;
+}
+
+function getAlert(){
+  var t=today();
+  var stock=S.items.filter(function(i){return i.type==='compra'&&!i.sold}).sort(older);
+  if(stock.length){
+    var oldest=stock[0],days=dbt(oldest.date,t);
+    if(days>=3){
+      return {
+        key:'stock_'+oldest.id+'_'+days,
+        text:tone(
+          'Aviso de estoque, '+C.callMe+': o item **'+oldest.name+'** está parado há **'+days+' dias** (custo de '+money(oldest.cost)+'). Recomendo revisar o anúncio para girar o capital.'+em('alert'),
+          'E aí, '+C.callMe+'! Passando pra avisar: o **'+oldest.name+'** já tá no estoque há **'+days+' dias** ('+money(oldest.cost)+' empatados). Já deu um gás no anúncio dele pra girar esse caixa?'+em('fire'),
+          'Fala '+C.callMe+'! Ó, o **'+oldest.name+'** já tá mofando faz **'+days+' dias** no estoque'+ri()+'. Bora caprichar no anúncio e botar esse dinheiro pra rodar!' +em('alert')
+        )
+      };
+    }
+  }
+  var cur=ym(),prv=prevYm(cur);
+  var curSales=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===cur});
+  var prvSales=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===prv});
+  var curLu=sum(curSales,profit),prvLu=sum(prvSales,profit);
+  if(curSales.length>0&&prvLu>0&&curLu>prvLu){
+    var pct=Math.round((curLu-prvLu)/prvLu*100);
+    return {
+      key:'up_'+cur+'_'+pct,
+      text:tone(
+        'Atualização mensal, '+C.callMe+': o lucro de '+mlabel(cur).toLowerCase()+' atingiu **'+money(curLu)+'**, superando o mês anterior em **'+pct+'%**.'+em('money'),
+        'Boa, '+C.callMe+'! Seu lucro desse mês já bateu **'+money(curLu)+'** — isso é **'+pct+'% acima** do mês passado. Ritmo forte!' +em('fire'),
+        'Olha o homem voando, '+C.callMe+'! Lucro do mês já tá em **'+money(curLu)+'**, **'+pct+'% maior** que mês passado'+ri()+'!' +em('money')
+      )
+    };
+  }
+  if(stock.length>0){
+    return {
+      key:'inv_'+stock.length+'_'+t,
+      text:tone(
+        'Resumo rápido, '+C.callMe+': você possui **'+stock.length+(stock.length===1?' item':' itens')+'** em estoque ('+money(sum(stock,function(x){return x.cost}))+' investidos). Como posso ajudar?'+em('ok'),
+        'Salve, '+C.callMe+'! Você tá com **'+stock.length+(stock.length===1?' peça':' peças')+'** prontas pra girar no estoque ('+money(sum(stock,function(x){return x.cost}))+'). Quer ver o gráfico do mês ou algum item?'+em('wave'),
+        'E aí '+C.callMe+', tudo na paz? Tem **'+stock.length+(stock.length===1?' item':' itens')+'** esperando comprador no estoque'+ri()+'. Manda a boa!' +em('wave')
+      )
+    };
+  }
+  return null;
+}
+
+function refreshBadge(){
+  var b=$('c-badge');if(!b)return;
+  var al=getAlert();
+  var show=!!al&&C.alertSeenDay!==today();
+  b.hidden=!show;
+}
+
+function setAv(el,photo,name){
+  var ok=photo&&String(photo).indexOf('data:image/')===0;
+  el.style.backgroundImage=ok?'url("'+photo+'")':'';
+  el.textContent=ok?'':String(name||'?').trim().charAt(0).toUpperCase();
+}
+function updHeader(){
+  setAv($('c-av'),C.photo,C.name);
+  $('c-name').textContent=C.name;
+  $('c-sub').textContent='Offline · '+modeLabel();
+}
+function bub(m){
+  var html='<div class="mb '+(m.r==='u'?'u':m.r==='s'?'s':'b')+'">'+esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(m.card||'')+'</div>';
+  return html;
+}
+function renderMsgs(){
+  var el=$('c-msgs');
+  el.innerHTML=C.hist.map(bub).join('');
+  el.scrollTop=el.scrollHeight;
+}
 function openChat(){
-  $('chat').hidden=false;document.body.style.overflow='hidden';
-  if(!C.hist.length){C.hist.push({r:'b',t:greet()});saveChat()}
-  tmp=[];upd();netUI();renderMsgs();
+  $('chat').hidden=false;
+  document.body.style.overflow='hidden';
+  var al=getAlert();
+  if(!C.hist.length){
+    var first=al?al.text:tone(
+      'Olá, '+C.callMe+'. Estou pronto para consultar vendas, compras, estoque e relatórios do aplicativo.'+em('ok'),
+      'Fala, '+C.callMe+'! Tô na área e conectado nos seus números. Pode pedir gráfico do mês, comparativo, item parado ou anotação.'+em('wave'),
+      'E aí '+C.callMe+'! Cheguei'+ri()+'. Quer puxar os números do mês, ver o estoque ou fazer uma conta rápida?'+em('wave')
+    );
+    C.hist.push({r:'b',t:first});
+    C.alertSeenDay=today();
+    saveChat();
+  }else if(al&&C.alertSeenDay!==today()){
+    C.hist.push({r:'b',t:al.text});
+    C.alertSeenDay=today();
+    saveChat();
+  }
+  refreshBadge();
+  updHeader();
+  renderMsgs();
 }
-function closeChat(){$('chat').hidden=true;document.body.style.overflow='';close()}
+function closeChat(){
+  $('chat').hidden=true;
+  document.body.style.overflow='';
+  close();
+}
+
+// ---------- Parser de período & métricas ----------
+var MNAMES=[
+  ['janeiro','01'],['jan','01'],['fevereiro','02'],['fev','02'],['marco','03'],['mar','03'],
+  ['abril','04'],['abr','04'],['maio','05'],['mai','05'],['junho','06'],['jun','06'],
+  ['julho','07'],['jul','07'],['agosto','08'],['ago','08'],['setembro','09'],['set','09'],
+  ['outubro','10'],['out','10'],['novembro','11'],['nov','11'],['dezembro','12'],['dez','12']
+];
+function detectPeriod(q){
+  var t=today(),y=t.slice(0,4);
+  if(/ hoje /.test(q))return {type:'day',val:t,label:'hoje ('+fd(t)+')'};
+  if(/ ontem /.test(q)){var yd=addDays(t,-1);return {type:'day',val:yd,label:'ontem ('+fd(yd)+')'}}
+  if(/ (mes passado|mes anterior|ultimo mes) /.test(q)){var pm=prevYm(ym());return {type:'month',val:pm,label:mlabel(pm).toLowerCase()}}
+  if(/ (esse mes|este mes|mes atual|nesse mes|neste mes|desse mes|deste mes) /.test(q))return {type:'month',val:ym(),label:mlabel(ym()).toLowerCase()};
+  if(/ (geral|todo o periodo|historico completo|desde o inicio|tudo) /.test(q))return {type:'all',val:'all',label:'todo o histórico'};
+  for(var i=0;i<MNAMES.length;i++){
+    var re=new RegExp('\b'+MNAMES[i][0]+'\b');
+    if(re.test(q)){
+      var ymMatch=q.match(/ (20\d{2}) /);
+      var yr=ymMatch?ymMatch[1]:y;
+      var mm=yr+'-'+MNAMES[i][1];
+      return {type:'month',val:mm,label:mlabel(mm).toLowerCase()};
+    }
+  }
+  return null;
+}
+function filterByPeriod(items,per){
+  if(!per||per.type==='all')return items.slice();
+  if(per.type==='day')return items.filter(function(i){return i.date===per.val});
+  return items.filter(function(i){return i.date.slice(0,7)===per.val});
+}
+function avgIntervalDays(list,per){
+  if(!list.length)return null;
+  if(list.length===1){
+    if(per&&per.type==='month'){
+      var p=per.val.split('-').map(Number);
+      var dim=(per.val===ym())?new Date().getDate():new Date(p[0],p[1],0).getDate();
+      return dim;
+    }
+    return null;
+  }
+  var sorted=list.slice().sort(older);
+  var span=dbt(sorted[0].date,sorted[sorted.length-1].date);
+  if(span<=0)return 1;
+  return +(span/(sorted.length-1)).toFixed(1);
+}
+function fmtFreq(avg,count){
+  if(!count)return 'sem registros no período';
+  if(count===1)return '1 registro no período (a cada ~'+avg+' dias)';
+  return 'a cada **'+String(avg).replace('.',',')+' dias** em média';
+}
+
+function buildMonthChartCard(mm){
+  var p={type:'month',val:mm,label:mlabel(mm).toLowerCase()};
+  var its=filterByPeriod(S.items,p);
+  var sales=its.filter(function(i){return i.type==='venda'});
+  var buys=its.filter(function(i){return i.type==='compra'});
+  var totalSales=sum(sales,function(x){return x.price});
+  var totalBuys=sum(buys,function(x){return x.cost});
+  var totalProfit=sum(sales,profit);
+  var diff=totalSales-totalBuys;
+  var freqV=avgIntervalDays(sales,p);
+  var freqC=avgIntervalDays(buys,p);
+  var maxVal=Math.max(totalSales,totalBuys,Math.abs(totalProfit),1);
+  var wV=Math.max(4,Math.round(totalSales/maxVal*100));
+  var wC=Math.max(4,Math.round(totalBuys/maxVal*100));
+  var wL=Math.max(4,Math.round(Math.max(0,totalProfit)/maxVal*100));
+
+  var card='<div class="mcard">'+
+    '<div class="mcard-t"><span>📊 Resumo visual · '+esc(mlabel(mm))+'</span><span>'+sales.length+'V / '+buys.length+'C</span></div>'+
+    '<div class="mbar-row"><div class="mbar-lbl"><span>Vendas ('+sales.length+')</span><b>'+money(totalSales)+'</b></div><div class="mbar-track"><div class="mbar-fill" style="width:'+wV+'%"></div></div></div>'+
+    '<div class="mbar-row"><div class="mbar-lbl"><span>Compras ('+buys.length+')</span><b>'+money(totalBuys)+'</b></div><div class="mbar-track"><div class="mbar-fill cost" style="width:'+wC+'%"></div></div></div>'+
+    '<div class="mbar-row"><div class="mbar-lbl"><span>Lucro líquido</span><b>'+(totalProfit<0?'−':'+')+money(Math.abs(totalProfit))+'</b></div><div class="mbar-track"><div class="mbar-fill diff" style="width:'+wL+'%"></div></div></div>'+
+    '<div class="mgrid">'+
+      '<div><small>Ritmo de vendas</small><b>'+(sales.length?(sales.length===1?'1 venda (~'+freqV+'d)':'~'+String(freqV).replace('.',',')+' dias'):'—')+'</b></div>'+
+      '<div><small>Ritmo de compras</small><b>'+(buys.length?(buys.length===1?'1 compra (~'+freqC+'d)':'~'+String(freqC).replace('.',',')+' dias'):'—')+'</b></div>'+
+      '<div><small>Vendas − Compras</small><b>'+(diff<0?'−':'+')+money(Math.abs(diff))+'</b></div>'+
+      '<div><small>Lucro separado</small><b>'+(totalProfit<0?'−':'+')+money(Math.abs(totalProfit))+'</b></div>'+
+    '</div></div>';
+
+  var intro=tone(
+    'Segue o relatório detalhado de **'+mlabel(mm)+'**, '+C.callMe+':'+em('chart'),
+    'Ta na mão o raio-x completo de **'+mlabel(mm)+'**, '+C.callMe+':'+em('chart'),
+    'Puxei o gráfico detalhado de **'+mlabel(mm)+'** pra você, '+C.callMe+ri()+':'+em('chart')
+  );
+  var body='
+• **Vendas:** '+sales.length+' ('+money(totalSales)+') · sai uma venda '+fmtFreq(freqV,sales.length)+
+    '
+• **Compras:** '+buys.length+' ('+money(totalBuys)+') · entra uma compra '+fmtFreq(freqC,buys.length)+
+    '
+• **Diferença (Vendas − Compras):** '+(diff<0?'−':'+')+money(Math.abs(diff))+
+    '
+• **Lucro líquido separado:** **'+(totalProfit<0?'−':'+')+money(Math.abs(totalProfit))+'**';
+
+  return {t:intro+body,card:card};
+}
+
+function buildCompareReply(mA,mB){
+  var sA=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===mA});
+  var sB=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===mB});
+  var bA=S.items.filter(function(i){return i.type==='compra'&&i.date.slice(0,7)===mA});
+  var bB=S.items.filter(function(i){return i.type==='compra'&&i.date.slice(0,7)===mB});
+  var luA=sum(sA,profit),luB=sum(sB,profit);
+  var fatA=sum(sA,function(x){return x.price}),fatB=sum(sB,function(x){return x.price});
+
+  function pctTxt(now,old){
+    if(old===0&&now===0)return 'estável (0%)';
+    if(old===0)return 'sem base anterior (cresceu a partir de R$ 0)';
+    var p=Math.round((now-old)/Math.abs(old)*100);
+    if(p>0)return '**'+p+'% maior**';
+    if(p<0)return '**'+Math.abs(p)+'% menor**';
+    return 'empatado (**0%**)';
+  }
+
+  var head=tone(
+    'Comparativo entre **'+mlabel(mA)+'** e **'+mlabel(mB)+'**, '+C.callMe+':'+em('chart'),
+    'Bora comparar **'+mlabel(mA)+'** com **'+mlabel(mB)+'**, '+C.callMe+':'+em('money'),
+    'Olha o comparativo de **'+mlabel(mA)+'** contra **'+mlabel(mB)+'**, '+C.callMe+ri()+':'+em('chart')
+  );
+  var lines='
+• **Vendas:** **'+sA.length+'** em '+mlabel(mA).toLowerCase()+' contra **'+sB.length+'** em '+mlabel(mB).toLowerCase()+' ('+pctTxt(sA.length,sB.length)+')'+
+    '
+• **Faturamento:** **'+money(fatA)+'** contra **'+money(fatB)+'**'+
+    '
+• **Lucro líquido:** **'+money(luA)+'** contra **'+money(luB)+'** ('+pctTxt(luA,luB)+', diferença de '+(luA-luB>=0?'+':'−')+money(Math.abs(luA-luB))+')'+
+    '
+• **Compras:** **'+bA.length+'** contra **'+bB.length+'**';
+  return {t:head+lines};
+}
+
+function findProductQuery(rawQ){
+  var names=[];
+  S.items.forEach(function(i){
+    var n=norm(i.name);
+    if(n.length>=3&&names.indexOf(n)<0)names.push(n);
+  });
+  names.sort(function(a,b){return b.length-a.length});
+  for(var i=0;i<names.length;i++){
+    if(rawQ.indexOf(names[i])>-1)return names[i];
+  }
+  var tokens=rawQ.split(' ').filter(function(w){return w.length>=3&&['quanto','quantas','quantos','como','qual','quais','sobre','esse','este','mes','passado','venda','vendas','compra','compras','estoque','lucro','grafico','item','itens','chat','hoje','ontem'].indexOf(w)<0});
+  for(var t=0;t<tokens.length;t++){
+    var match=S.items.filter(function(it){return norm(it.name).indexOf(tokens[t])>-1})[0];
+    if(match)return norm(match.name);
+  }
+  return null;
+}
+
+function replyTo(raw){
+  var q=norm(raw);
+  var per=detectPeriod(q);
+  if(per)C.mem.period=per;
+
+  // 1. Anotações rápidas ("lembra que..." / "anota ai...")
+  var noteMatch=raw.match(/^(?:chat[,!\s]*)?(?:lembra(?:r)? que|anota(?:\s+a[ií])?|salva(?:\s+a[ií])?|guarda(?:\s+a[ií])?)\s+(.+)/i);
+  if(noteMatch&&noteMatch[1]){
+    var txt=noteMatch[1].trim();
+    C.notes.push({id:uid(),date:today(),text:txt});
+    saveChat();
+    return {t:tone(
+      'Anotado, '+C.callMe+': “'+txt+'”. Salvei nas suas notas locais.'+em('note'),
+      'Fechado, '+C.callMe+'! Já deixei anotado aqui: “'+txt+'”. Quando quiser lembrar, é só pedir.'+em('note'),
+      'Pronto '+C.callMe+', tá anotado'+ri()+': “'+txt+'”. Não escapa mais!'+em('note')
+    )};
+  }
+  if(/ (minhas anotacoes|ver anotacoes|o que eu anotei|meus lembretes|ver lembretes|o que pedi pra lembrar) /.test(q)){
+    if(!C.notes.length){
+      return {t:tone(
+        'Você ainda não salvou nenhuma anotação, '+C.callMe+'. Para salvar, digite “anota aí...” ou “lembra que...”.',
+        'Ainda não tem nenhuma anotação salva por aqui, '+C.callMe+'. Se quiser guardar algo, manda um “anota aí...” que eu registro.'+em('note'),
+        'Zero anotações por enquanto, '+C.callMe+ri()+'. Manda “anota aí...” que eu guardo pra você!'
+      )};
+    }
+    var listN=C.notes.slice(-10).map(function(n,idx){return (idx+1)+'. '+n.text+' ('+fd(n.date)+')'}).join('
+');
+    return {t:tone('Anotações salvas, '+C.callMe+':
+'+listN,'Suas anotações salvas, '+C.callMe+':
+'+listN,'Olha o que você deixou anotado, '+C.callMe+':
+'+listN)};
+  }
+
+  // 2. Gráfico detalhado do mês
+  if(/ (grafico|detalhado|raio x|resumo visual) /.test(q)){
+    C.mem.topic='grafico';
+    var targetM=(per&&per.type==='month')?per.val:(C.mem.period&&C.mem.period.type==='month'?C.mem.period.val:ym());
+    saveChat();
+    return buildMonthChartCard(targetM);
+  }
+
+  // 3. Comparativo mês vs mês passado
+  if(/ (compar|versus|vs|diferenca para o mes|em relacao ao mes) /.test(q)){
+    C.mem.topic='comparativo';
+    var mNow=(per&&per.type==='month')?per.val:ym();
+    var mPrev=prevYm(mNow);
+    saveChat();
+    return buildCompareReply(mNow,mPrev);
+  }
+
+  // 4. Comemoração / boa notícia ("fiz duas compras e to feliz", "vendi", "fechei")
+  if(/ (feliz|animado|top|show|consegui|fechei|bati|mandou bem|bom demais|otimo) /.test(q)&&/ (compra|compras|venda|vendas|lucro|estoque|cliente|item|ps3|ps4|console) /.test(q)){
+    var isBuy=/ (compra|compras|comprei|peguei) /.test(q);
+    return {t:tone(
+      'Excelente resultado, '+C.callMe+'. '+(isBuy?'Novos itens fortalecem o estoque para giro futuro.':'Cada venda concluída melhora o resultado do período.')+em('ok'),
+      'Boa demais, '+C.callMe+'! '+(isBuy?'Mais mercadoria no estoque é mais oportunidade de lucro girando.':'É assim que o caixa cresce — bora manter esse ritmo!')+em('fire'),
+      'Aí sim, '+C.callMe+ri()+'! '+(isBuy?'Estoque reforçado, agora é só anunciar e botar dinheiro no bolso!':'Mandou muito! Bora pra cima que o mês tá rendendo!')+em('fire')
+    )};
+  }
+
+  // 5. Cumprimentos / identidade / agradecimentos
+  if(/^(oi|ola|opa|e ai|eae|fala|salve|bom dia|boa tarde|boa noite|tudo bem|td bem|blz|beleza)(\s|$|\?)/.test(q)){
+    var stockNow=S.items.filter(function(i){return i.type==='compra'&&!i.sold});
+    return {t:tone(
+      'Olá, '+C.callMe+'. Tudo certo. Você tem **'+stockNow.length+'** '+(stockNow.length===1?'item':'itens')+' em estoque no momento. O que deseja consultar?'+em('wave'),
+      'Fala, '+C.callMe+'! Tudo certo por aqui. Você tá com **'+stockNow.length+'** '+(stockNow.length===1?'peça':'peças')+' no estoque agora. Bora analisar o mês ou ver algum item?'+em('wave'),
+      'E aí '+C.callMe+', suavidade?'+ri()+' Tô pronto! Tem **'+stockNow.length+'** '+(stockNow.length===1?'item':'itens')+' no estoque esperando giro. Manda a pergunta!'+em('wave')
+    )};
+  }
+  if(/ (quem e voce|quem eh voce|o que voce faz|como funciona|ajuda|comandos) /.test(q)){
+    return {t:tone(
+      'Sou '+C.name+', seu assistente local do app Vendas. Consulto vendas, compras, estoque parado, comparativos mensais, gráficos detalhados e anotações — tudo offline.'+em('ok'),
+      'Eu sou o '+C.name+', seu parceiro de números aqui no app, '+C.callMe+'. Puxo gráfico detalhado do mês, comparo mês atual com anterior, vejo item parado no estoque, ticket médio e salvo anotações rápidas — 100% offline.'+em('fire'),
+      'Sou o '+C.name+', seu braço direito no brique'+ri()+'. Faço conta de lucro, mostro gráfico do mês, aviso o que tá parado no estoque e guardo suas anotações sem precisar de internet!' +em('wave')
+    )};
+  }
+  if(/ (valeu|obrigado|obrigada|tmj|tamo junto|perfeito|show de bola) /.test(q)){
+    return {t:tone(
+      'À disposição, '+C.callMe+'.'+em('ok'),
+      'Sempre às ordens, '+C.callMe+'! Bora fazer girar.'+em('fire'),
+      'Tmj, '+C.callMe+ri()+'! Qualquer coisa é só chamar.'+em('wave')
+    )};
+  }
+
+  // 6. Item parado há mais dias no estoque
+  if(/ (parado|mais tempo|mais dias|encalhado|antigo no estoque|velho no estoque) /.test(q)){
+    C.mem.topic='parado';saveChat();
+    var stock=S.items.filter(function(i){return i.type==='compra'&&!i.sold}).sort(older);
+    if(!stock.length){
+      return {t:tone('Não há itens parados em estoque no momento, '+C.callMe+'.','Estoque zerado, '+C.callMe+'! Tudo o que entrou já girou.'+em('fire'),'Nada parado, '+C.callMe+ri()+'! Estoque limpo, hora de garimpar mais!')};
+    }
+    var top=stock.slice(0,3).map(function(x,idx){
+      var d=dbt(x.date,today());
+      return (idx+1)+'. **'+x.name+'** — **'+d+(d===1?' dia':' dias')+'** (comprado em '+fd(x.date)+' por '+money(x.cost)+')';
+    }).join('
+');
+    return {t:tone(
+      'Itens há mais tempo no estoque, '+C.callMe+':
+'+top,
+      'Os itens que estão há mais dias esperando giro no seu estoque, '+C.callMe+':
+'+top,
+      'Ó os que tão há mais tempo parados no estoque, '+C.callMe+':
+'+top
+    )};
+  }
+
+  // 7. Última venda / melhor venda
+  if(/ (ultima venda|ultimo item vendido|vendi por ultimo) /.test(q)){
+    C.mem.topic='ultima_venda';saveChat();
+    var last=S.items.filter(function(i){return i.type==='venda'}).sort(newer)[0];
+    if(!last)return {t:'Ainda não há vendas registradas, '+C.callMe+'.'};
+    var d=dbt(last.date,today());
+    return {t:tone(
+      'Última venda registrada: **'+last.name+'** em '+fd(last.date)+' ('+(d===0?'hoje':d===1?'ontem':'há '+d+' dias')+'), vendida por **'+money(last.price)+'** com lucro de **'+money(profit(last))+'**.'+em('money'),
+      'Sua última venda foi o **'+last.name+'** ('+(d===0?'hoje':d===1?'ontem':'há '+d+' dias')+'), saiu por **'+money(last.price)+'** e deixou **'+money(profit(last))+'** de lucro no bolso!'+em('money'),
+      'A última que saiu foi o **'+last.name+'** ('+(d===0?'hoje':d===1?'ontem':'há '+d+' dias')+'): **'+money(last.price)+'** na mão e **'+money(profit(last))+'** de lucro'+ri()+'!'+em('money')
+    )};
+  }
+  if(/ (melhor venda|maior lucro|mais lucrou|campeao) /.test(q)){
+    var pUse=per||C.mem.period||{type:'all',label:'todo o histórico'};
+    var vs=filterByPeriod(S.items.filter(function(i){return i.type==='venda'}),pUse);
+    if(!vs.length)return {t:'Não encontrei vendas em '+pUse.label+', '+C.callMe+'.'};
+    var best=vs.slice().sort(function(a,b){return profit(b)-profit(a)})[0];
+    return {t:tone(
+      'A venda de maior lucro em '+pUse.label+' foi **'+best.name+'** ('+fd(best.date)+'), com lucro de **'+money(profit(best))+'** (venda por '+money(best.price)+').'+em('money'),
+      'A campeã de lucro em '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'): deixou **'+money(profit(best))+'** limpos!' +em('fire'),
+      'A braba de '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'), rendeu **'+money(profit(best))+'** de lucro'+ri()+'!' +em('fire')
+    )};
+  }
+
+  // 8. Consulta por produto específico
+  var prod=findProductQuery(q);
+  if(prod&&!/ (todos|geral|mes|meses) /.test(q)){
+    var mBuys=S.items.filter(function(i){return i.type==='compra'&&norm(i.name).indexOf(prod)>-1});
+    var mSales=S.items.filter(function(i){return i.type==='venda'&&norm(i.name).indexOf(prod)>-1});
+    if(mBuys.length||mSales.length){
+      var inSt=mBuys.filter(function(x){return !x.sold}).length;
+      var avgLu=mSales.length?Math.round(sum(mSales,profit)/mSales.length):0;
+      var dispName=(mSales[0]||mBuys[0]).name;
+      return {t:tone(
+        'Resumo de **'+dispName+'**, '+C.callMe+':
+• Comprados: **'+mBuys.length+'** ('+money(sum(mBuys,function(x){return x.cost}))+')
+• Vendidos: **'+mSales.length+'** ('+money(sum(mSales,function(x){return x.price}))+')
+• Em estoque: **'+inSt+'**
+• Lucro médio por venda: **'+money(avgLu)+'**',
+        'Puxei o histórico de **'+dispName+'**, '+C.callMe+':
+• Entraram: **'+mBuys.length+'** unidades ('+money(sum(mBuys,function(x){return x.cost}))+')
+• Saíram: **'+mSales.length+'** unidades ('+money(sum(mSales,function(x){return x.price}))+')
+• No estoque agora: **'+inSt+'**
+• Lucro médio por unidade vendida: **'+money(avgLu)+'**',
+        'Ó os números de **'+dispName+'**, '+C.callMe+':
+• Comprados: **'+mBuys.length+'**
+• Vendidos: **'+mSales.length+'**
+• Parados no estoque: **'+inSt+'**
+• Lucro médio: **'+money(avgLu)+'** por venda'+ri()
+      )};
+    }
+  }
+
+  // 9. Consultas de Compras, Vendas, Lucro, Ticket Médio, Meta e Estoque (com memória de período)
+  var pCtx=per||C.mem.period||{type:'month',val:ym(),label:mlabel(ym()).toLowerCase()};
+  var isFollowUp=/^(e |e o |e a |e os |e as )/.test(q);
+  var topic=null;
+  if(/ (compra|compras|comprei|investi|gastei) /.test(q))topic='compras';
+  else if(/ (ticket medio|media por venda|media de lucro) /.test(q))topic='ticket';
+  else if(/ (meta|metas|falta quanto) /.test(q))topic='meta';
+  else if(/ (estoque|empatado|retido|tenho quantos) /.test(q))topic='estoque';
+  else if(/ (lucro|lucrei|ganhei|faturei|faturamento|venda|vendas|vendi|resumo) /.test(q))topic='vendas_lucro';
+  else if(isFollowUp&&C.mem.topic)topic=C.mem.topic;
+  else if(per&&C.mem.topic)topic=C.mem.topic;
+
+  if(topic){
+    C.mem.topic=topic;
+    C.mem.period=pCtx;
+    saveChat();
+
+    if(topic==='compras'){
+      var bs=filterByPeriod(S.items.filter(function(i){return i.type==='compra'}),pCtx);
+      var totB=sum(bs,function(x){return x.cost});
+      var stB=bs.filter(function(x){return !x.sold}).length;
+      return {t:tone(
+        'Em **'+pCtx.label+'**, você realizou **'+bs.length+(bs.length===1?' compra':' compras')+'**, totalizando **'+money(totB)+'** investidos ('+stB+' ainda em estoque).'+em('ok'),
+        'Em **'+pCtx.label+'**, você fechou **'+bs.length+(bs.length===1?' compra':' compras')+'** — total de **'+money(totB)+'** colocados em mercadoria ('+stB+' ainda no estoque pra girar).'+em('money'),
+        'Foram **'+bs.length+(bs.length===1?' compra':' compras')+'** em **'+pCtx.label+'**, '+C.callMe+', somando **'+money(totB)+'** ('+stB+' ainda tão no estoque esperando venda)'+ri()+'.'+em('money')
+      )};
+    }
+
+    if(topic==='ticket'){
+      var vsT=filterByPeriod(S.items.filter(function(i){return i.type==='venda'}),pCtx);
+      if(!vsT.length)return {t:'Sem vendas em **'+pCtx.label+'** para calcular média, '+C.callMe+'.'};
+      var tm=Math.round(sum(vsT,function(x){return x.price})/vsT.length);
+      var lm=Math.round(sum(vsT,profit)/vsT.length);
+      return {t:tone(
+        'Médias de **'+pCtx.label+'** ('+vsT.length+' vendas): ticket médio de **'+money(tm)+'** e lucro médio de **'+money(lm)+'** por venda.'+em('chart'),
+        'Em **'+pCtx.label+'**, cada venda sua gira em torno de **'+money(tm)+'** (ticket médio) e deixa **'+money(lm)+'** de lucro médio por peça.'+em('money'),
+        'Na média de **'+pCtx.label+'**, cada venda sai por **'+money(tm)+'** e bota **'+money(lm)+'** de lucro no bolso'+ri()+'.'+em('money')
+      )};
+    }
+
+    if(topic==='meta'){
+      var mCur=ym();
+      var vsM=S.items.filter(function(i){return i.type==='venda'&&i.date.slice(0,7)===mCur});
+      var luM=sum(vsM,profit);
+      var f1=Math.max(0,1000-luM),f2=Math.max(0,2000-luM);
+      return {t:tone(
+        'Progresso das metas em '+mlabel(mCur).toLowerCase()+': lucro atual de **'+money(luM)+'**. '+(f1>0?'Faltam **'+money(f1)+'** para a Meta 1 (R$ 1.000)':'Meta 1 batida!')+' e '+(f2>0?'**'+money(f2)+'** para a Meta 2 (R$ 2.000).':'Meta 2 batida!')+em('ok'),
+        'Você já acumulou **'+money(luM)+'** de lucro esse mês, '+C.callMe+'! '+(f1>0?'Faltam **'+money(f1)+'** pra bater a Meta 1 (R$ 1.000)':'Meta 1 já foi pro saco!')+' e '+(f2>0?'**'+money(f2)+'** pra Meta 2 (R$ 2.000).':'Meta 2 também já era!')+em('fire'),
+        'Tá com **'+money(luM)+'** de lucro no mês, '+C.callMe+'! '+(f1>0?'Só faltam **'+money(f1)+'** pra Meta 1':'Meta 1 já caiu')+' e '+(f2>0?'**'+money(f2)+'** pra Meta 2':'Meta 2 também já caiu')+ri()+'!'+em('fire')
+      )};
+    }
+
+    if(topic==='estoque'){
+      var stAll=S.items.filter(function(i){return i.type==='compra'&&!i.sold});
+      var invSt=sum(stAll,function(x){return x.cost});
+      return {t:tone(
+        'Estoque atual: **'+stAll.length+(stAll.length===1?' item':' itens')+'**, totalizando **'+money(invSt)+'** investidos.'+em('ok'),
+        'Você tá com **'+stAll.length+(stAll.length===1?' item':' itens')+'** no estoque agora, somando **'+money(invSt)+'** prontos pra virar venda.'+em('money'),
+        'Tem **'+stAll.length+(stAll.length===1?' peça':' peças')+'** no estoque agora (**'+money(invSt)+'** empatados)'+ri()+'. Bora girar!'+em('money')
+      )};
+    }
+
+    // vendas_lucro
+    var itsP=filterByPeriod(S.items,pCtx);
+    var vsP=itsP.filter(function(i){return i.type==='venda'});
+    var bsP=itsP.filter(function(i){return i.type==='compra'});
+    var fatP=sum(vsP,function(x){return x.price});
+    var luP=sum(vsP,profit);
+    return {t:tone(
+      'Resumo de **'+pCtx.label+'**, '+C.callMe+': **'+vsP.length+'** vendas ('+money(fatP)+' faturados), **'+bsP.length+'** compras e lucro líquido de **'+money(luP)+'**.'+em('money'),
+      'Em **'+pCtx.label+'**, você fechou **'+vsP.length+'** vendas ('+money(fatP)+'), fez **'+bsP.length+'** compras e garantiu **'+money(luP)+'** de lucro líquido!'+em('money'),
+      'Ó o balanço de **'+pCtx.label+'**, '+C.callMe+': **'+vsP.length+'** vendas (**'+money(fatP)+'**), **'+bsP.length+'** compras e **'+money(luP)+'** de lucro limpo'+ri()+'!'+em('money')
+    )};
+  }
+
+  // Fallback claro e útil
+  return {t:tone(
+    'Não identifiquei esse pedido nas minhas regras locais, '+C.callMe+'. Você pode perguntar sobre gráfico do mês, comparativo com mês passado, compras do mês, item parado no estoque, lucro por produto ou pedir “anota aí...”.',
+    'Essa fugiu do meu radar aqui no modo offline, '+C.callMe+'. Tenta me pedir o **gráfico detalhado desse mês**, **comparar com o mês passado**, **item parado no estoque**, **compras do mês** ou mandar um **“anota aí...”**.'+em('note'),
+    'Opa, essa aí eu não peguei'+ri()+'. Me pede o **gráfico do mês**, **mês vs passado**, **compras do mês**, **item parado** ou manda **“anota aí...”** que eu resolvo na hora!'
+  )};
+}
+
 function sendMsg(){
-  if(busy)return;var inp=$('c-in'),t=inp.value.trim();if(!t)return;
-  tmp=[];
-  if(!navigator.onLine){tmp=[{r:'s',t:'Sem internet. O chat precisa de conexão; o resto do app funciona normal.'}];netUI();renderMsgs();return}
-  if(usedToday()>=C.limit){tmp=[{r:'s',t:'Limite do dia atingido ('+C.used+' de '+C.limit+'). Volte amanhã, '+C.callMe+'.'}];renderMsgs();return}
-  inp.value='';C.hist.push({r:'u',t:t});saveChat();
-  busy=true;$('c-send').disabled=true;tmp=[{r:'s',t:'digitando…'}];renderMsgs();
-  var msgs=C.hist.slice(-16).map(function(m){return {r:m.r,t:m.t}});
-  fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:C.name,callMe:C.callMe,persona:C.persona,context:buildContext(),messages:msgs})})
-  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}}})})
-  .then(function(x){
-    if(x.ok&&x.j.reply){C.hist.push({r:'b',t:x.j.reply});C.used=usedToday()+1;tmp=[];saveChat();upd();renderMsgs();return}
-    var e=x.j.error,m='Não consegui responder agora. Tente de novo em instantes.';
-    if(e==='no_key')m='A chave da IA ainda não foi configurada no Netlify (variável GEMINI_API_KEY).';
-    else if(e==='rate'||x.status===429)m='O Google limitou as mensagens por agora (limite do plano gratuito). Tente mais tarde.';
-    else if(e==='upstream')m='A IA não respondeu (erro '+x.j.status+'). Confira a chave e o modelo no Netlify.';
-    else if(x.status===404)m='O chat não está disponível aqui. Ele só funciona no site publicado no Netlify, com a pasta netlify/functions.';
-    tmp=[{r:'s',t:m}];renderMsgs();
-  })
-  .catch(function(){tmp=[{r:'s',t:navigator.onLine?'Não consegui falar com o chat. Ele só funciona no site publicado no Netlify.':'Sem internet. O chat precisa de conexão; o resto do app funciona normal.'}];renderMsgs()})
-  .then(function(){busy=false;$('c-send').disabled=false;netUI()});
+  var inp=$('c-in'),t=inp.value.trim();
+  if(!t)return;
+  inp.value='';
+  C.hist.push({r:'u',t:t});
+  var res=replyTo(t);
+  C.hist.push({r:'b',t:res.t,card:res.card||''});
+  saveChat();
+  renderMsgs();
 }
+
 function gearSheet(){
-  var ph=C.photo;
-  open('<h3>Configurações do chat</h3>'+
+  var ph=C.photo,mode=C.mode;
+  function pmCard(val,title,desc){
+    return '<button type="button" class="pmopt'+(mode===val?' on':'')+'" data-pm="'+val+'"><div><b>'+title+'</b><small>'+desc+'</small></div></button>';
+  }
+  open('<h3>Configurações do assistente</h3>'+
     '<div class="gav"><div class="av big" id="g-av"></div><div class="gbt"><label class="up">Trocar foto<input type="file" id="g-file" accept="image/*" hidden></label><button type="button" id="g-rm" class="lnk">Remover foto</button></div></div>'+
     '<label>Nome do bot</label><input id="g-name" maxlength="30" value="'+esc(C.name)+'">'+
-    '<label>Como ele vai te chamar</label><input id="g-me" maxlength="30" placeholder="Ex.: chefe, senhor, seu nome..." value="'+esc(C.callMe)+'">'+
-    '<label>Personalidade</label><textarea id="g-per" maxlength="600">'+esc(C.persona)+'</textarea>'+
-    '<label>Limite diário de mensagens</label><input id="g-lim" inputmode="numeric" value="'+C.limit+'">'+
-    '<p class="note">Hoje: '+usedToday()+' de '+C.limit+' mensagens. Este contador é só um controle local; o limite real é o do Google.</p>'+
+    '<label>Como ele vai te chamar</label><input id="g-me" maxlength="30" placeholder="Ex.: chefe, patrão, seu nome..." value="'+esc(C.callMe)+'">'+
+    '<label>Personalidade</label>'+
+    '<div class="pmode" id="g-modes">'+
+      pmCard('serio','Sério / Funcionário','Direto, objetivo, foco total em execução e números.')+
+      pmCard('socio','Amigo / Sócio','Parceiro de negócio, visão de lucro, giro e crescimento.')+
+      pmCard('despojado','Despojado / Informal','Leve, solto, bem-humorado e com papo natural.')+
+    '</div>'+
+    '<div class="two">'+
+      '<div><label>Nível de emojis</label><select id="g-em"><option value="nenhum"'+(C.emojis==='nenhum'?' selected':'')+'>Nenhum</option><option value="medio"'+(C.emojis==='medio'?' selected':'')+'>Moderado</option><option value="alto"'+(C.emojis==='alto'?' selected':'')+'>Bastante</option></select></div>'+
+      '<div><label>Risadas</label><select id="g-ri"><option value="nenhuma"'+(C.laugh==='nenhuma'?' selected':'')+'>Nenhuma</option><option value="kkk"'+(C.laugh==='kkk'?' selected':'')+'>kkk</option><option value="haha"'+(C.laugh==='haha'?' selected':'')+'>haha</option></select></div>'+
+    '</div>'+
+    '<p class="note">100% offline. Todas essas configurações vão junto ao exportar backup.</p>'+
     '<div class="acts"><button data-act="close">Cancelar</button><button class="ok" id="g-save">Salvar</button></div>'+
     '<div style="text-align:center;margin-top:14px"><button type="button" id="g-clr" class="lnk">Limpar conversa</button></div>');
+
   setAv($('g-av'),ph,C.name);
-  $('g-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);ph=cv.toDataURL('image/jpeg',0.82);setAv($('g-av'),ph,$('g-name').value)};im.src=r.result};r.readAsDataURL(f)};
+  $('g-modes').onclick=function(ev){
+    var b=ev.target.closest('[data-pm]');if(!b)return;
+    mode=b.dataset.pm;
+    Array.prototype.forEach.call($('g-modes').querySelectorAll('.pmopt'),function(x){x.classList.toggle('on',x===b)});
+  };
+  $('g-file').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var s=Math.min(im.width,im.height),cv=document.createElement('canvas');
+        cv.width=cv.height=160;
+        cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);
+        ph=cv.toDataURL('image/jpeg',0.82);
+        setAv($('g-av'),ph,$('g-name').value);
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(f);
+  };
   $('g-rm').onclick=function(){ph='';setAv($('g-av'),'',$('g-name').value)};
-  $('g-save').onclick=function(){C.name=$('g-name').value.trim()||'Assistente';C.callMe=$('g-me').value.trim()||'chefe';C.persona=$('g-per').value.trim();var l=parseInt($('g-lim').value,10);C.limit=l>0?l:100;C.photo=ph;saveChat();close();upd()};
-  $('g-clr').onclick=function(){C.hist=[{r:'b',t:greet()}];tmp=[];saveChat();close();renderMsgs()};
+  $('g-save').onclick=function(){
+    C.name=$('g-name').value.trim()||'Sócio Bot';
+    C.callMe=$('g-me').value.trim()||'chefe';
+    C.mode=mode;
+    C.emojis=$('g-em').value;
+    C.laugh=$('g-ri').value;
+    C.photo=ph;
+    saveChat();
+    close();
+    updHeader();
+  };
+  $('g-clr').onclick=function(){
+    C.hist=[];
+    C.mem={period:null,topic:null};
+    saveChat();
+    close();
+    openChat();
+  };
 }
+
 $('c-send').addEventListener('click',sendMsg);
 $('c-in').addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg()});
-window.addEventListener('online',netUI);window.addEventListener('offline',netUI);
-// ===== CHAT:FIM =====
+$('c-chips').addEventListener('click',function(e){
+  var b=e.target.closest('[data-q]');if(!b)return;
+  $('c-in').value=b.dataset.q;
+  sendMsg();
+});
+// ===== CHAT OFFLINE INTELIGENTE:FIM =====
 
 // ---------- PWA ----------
 function makeIcon(size){
@@ -565,7 +1160,6 @@ function inlineManifest(){
     var ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href=i192;document.head.appendChild(ai);
   }catch(e){}
 }
-// Usa manifest.json real quando hospedado com os arquivos; senão, manifest embutido.
 try{fetch('manifest.json').then(function(r){if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw 0}).catch(inlineManifest)}catch(e){inlineManifest()}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 
