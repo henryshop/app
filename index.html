@@ -426,9 +426,9 @@ function backup(mode){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.dataset.act,id=b.dataset.id;
-  if(a==='chat')openChat();/*CHAT*/
-  else if(a==='chat-close')closeChat();/*CHAT*/
-  else if(a==='chat-gear')gearSheet();/*CHAT*/
+  if(a==='chat')openChat();
+  else if(a==='chat-close')closeChat();
+  else if(a==='chat-gear')gearSheet();
   else if(a==='tab'){tab=b.dataset.v;window.scrollTo(0,0);render()}
   else if(a==='item')itemSheet(id);
   else if(a==='add')menu();
@@ -481,7 +481,7 @@ function saveChat(){
   try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}
 }
 function setAv(el,photo,name){var ok=photo&&String(photo).indexOf('data:image/')===0;el.style.backgroundImage=ok?'url("'+photo+'")':'';el.textContent=ok?'':String(name||'?').trim().charAt(0).toUpperCase()}
-function nz(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function nz(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function dbt(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)}
 function addD(s,n){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function prevYm(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
@@ -551,14 +551,7 @@ function greet(isOi){
   return base+lol();
 }
 
-var HELP='Posso mostrar:
-• resumo do mês (gráfico, ritmo e projeção)
-• comparar com o mês passado
-• itens parados no estoque e capital preso
-• maior lucro e média/giro por modelo
-• simulação rápida (ex.: “comprei por 450 e vendo por 700”)
-• anotações (“anota aí...”, “ver notas”, “apagar nota...”)
-• resumo por produto ou período (ex.: “vendas de ps3 no mês”, “lucro de hoje”)';
+var HELP='Posso mostrar:\n• resumo do mês (gráfico, ritmo e projeção)\n• comparar com o mês passado\n• itens parados no estoque e capital preso\n• maior lucro e média/giro por modelo\n• simulação rápida (ex.: “comprei por 450 e vendo por 700”)\n• anotações (“anota aí...”, “ver notas”, “apagar nota...”)\n• resumo por produto ou período (ex.: “vendas de ps3 no mês”, “lucro de hoje”)';
 
 function mesR(){
   var m=ym(),s=mstat(m),dd=new Date().getDate(),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),rt=s.lu/dd;
@@ -567,14 +560,8 @@ function mesR(){
     {id:'m2',txt:sy('Balanço parcial de '+mlabel(m)+', '+C.callMe+':','Raio-x do mês na tela, '+C.callMe+':','Dá uma olhada no ritmo do mês, '+C.callMe+':')+em('📈')}
   ],'mes');
   var t=head+
-    '
-• Vendas: '+s.v+' ('+money(s.fat)+')
-• Compras: '+s.c+' ('+money(s.inv)+')
-• Diferença (vendas − compras): '+sg(s.fat-s.inv)+'
-• Lucro líquido: '+sg(s.lu)+
-    '
-• Ritmo médio: '+sg(rt)+' por dia (≈ '+(s.v/dd*7).toFixed(1).replace('.',',')+' vendas por semana)
-• Projeção para o fim do mês: '+sg(rt*dim)+lol();
+    '\n• Vendas: '+s.v+' ('+money(s.fat)+')\n• Compras: '+s.c+' ('+money(s.inv)+')\n• Diferença (vendas − compras): '+sg(s.fat-s.inv)+'\n• Lucro líquido: '+sg(s.lu)+
+    '\n• Ritmo médio: '+sg(rt)+' por dia (≈ '+(s.v/dd*7).toFixed(1).replace('.',',')+' vendas por semana)\n• Projeção para o fim do mês: '+sg(rt*dim)+lol();
   return {r:'b',t:t,k:'mes',m:m};
 }
 
@@ -585,12 +572,8 @@ function cmpR(){
     {id:'c2',txt:sy('Análise comparativa mensal, '+C.callMe+':','Olha o frente a frente com o mês passado, '+C.callMe+':','Comparando mês atual x anterior, '+C.callMe+':')+em('📊')}
   ],'cmp');
   var t=head+
-    '
-• Lucro: '+sg(a.lu)+' contra '+sg(b.lu)+' ('+(d>=0?'+':'')+sg(d)+(p===null?'':', '+(p>=0?'+':'')+p+'%')+')'+
-    '
-• Vendas: '+a.v+' contra '+b.v+' ('+money(a.fat)+' contra '+money(b.fat)+')
-• Compras: '+a.c+' contra '+b.c+' ('+money(a.inv)+' contra '+money(b.inv)+')
-'+
+    '\n• Lucro: '+sg(a.lu)+' contra '+sg(b.lu)+' ('+(d>=0?'+':'')+sg(d)+(p===null?'':', '+(p>=0?'+':'')+p+'%')+')'+
+    '\n• Vendas: '+a.v+' contra '+b.v+' ('+money(a.fat)+' contra '+money(b.fat)+')\n• Compras: '+a.c+' contra '+b.c+' ('+money(a.inv)+' contra '+money(b.inv)+')\n'+
     (d>0?'Você está à frente do mês passado.'+em('🔥')+lol():d<0?'Ainda abaixo do mês passado, mas dá para virar.':'Lucro igual ao do mês passado.');
   return {r:'b',t:t,k:'cmp'};
 }
@@ -600,13 +583,13 @@ var STOPW=/^(vend|compr|lucr|resum|fatur|gast|invest|ganh|balan|period|grafic|co
 function tokens(n){return n.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=2&&!STOPW.test(w)&&MN.indexOf(w)<0})}
 function period(n){
   var t=today(),y=new Date().getFullYear(),mo=new Date().getMonth(),i,key;
-  if(/ hoje /.test(n))return {a:t,b:t,l:'hoje'};
-  if(/ ontem /.test(n)){key=addD(t,-1);return {a:key,b:key,l:'ontem'}}
+  if(/\bhoje\b/.test(n))return {a:t,b:t,l:'hoje'};
+  if(/\bontem\b/.test(n)){key=addD(t,-1);return {a:key,b:key,l:'ontem'}}
   if(/semana/.test(n))return {a:addD(t,-6),b:t,l:'os últimos 7 dias'};
   if(/mes passado|mes anterior|ultimo mes/.test(n)){key=prevYm();return {a:key+'-01',b:key+'-31',l:mlabel(key)}}
-  for(i=0;i<12;i++)if(new RegExp('\b'+MN[i]+'\b').test(n)){key=(i<=mo?y:y-1)+'-'+pad(i+1);return {a:key+'-01',b:key+'-31',l:mlabel(key)}}
-  if(/ ano /.test(n))return {a:y+'-01-01',b:y+'-12-31',l:'este ano'};
-  if(/ mes /.test(n))return {a:ym()+'-01',b:ym()+'-31',l:'este mês',cur:1};
+  for(i=0;i<12;i++)if(new RegExp('\\b'+MN[i]+'\\b').test(n)){key=(i<=mo?y:y-1)+'-'+pad(i+1);return {a:key+'-01',b:key+'-31',l:mlabel(key)}}
+  if(/\bano\b/.test(n))return {a:y+'-01-01',b:y+'-12-31',l:'este ano'};
+  if(/\bmes\b/.test(n))return {a:ym()+'-01',b:ym()+'-31',l:'este mês',cur:1};
   return null;
 }
 function hit(i,k){return !k.length||k.some(function(w){return nz(i.name).indexOf(w)>-1||nz(i.note||'').indexOf(w)>-1})}
@@ -615,8 +598,7 @@ function relatedNotes(k){
   if(!k.length||!C.notes.length)return '';
   var m=C.notes.filter(function(x){return k.some(function(w){return nz(x.t).indexOf(w)>-1})});
   if(!m.length)return '';
-  return '
-📌 Nota salva: '+m.slice(-2).map(function(x){return '“'+x.t+'”'}).join(' · ');
+  return '\n📌 Nota salva: '+m.slice(-2).map(function(x){return '“'+x.t+'”'}).join(' · ');
 }
 
 function stockR(k){
@@ -625,14 +607,10 @@ function stockR(k){
   var old=st.filter(function(x){return dbt(x.date,t)>=3});
   var preso=sum(old,function(x){return x.cost});
   var big=old.slice().sort(function(a,b){return b.cost-a.cost})[0];
-  var extra='
-• Capital preso em itens parados (3+ dias): '+money(preso)+(big?' (maior retenção: '+big.name+' · '+money(big.cost)+')':'');
+  var extra='\n• Capital preso em itens parados (3+ dias): '+money(preso)+(big?' (maior retenção: '+big.name+' · '+money(big.cost)+')':'');
   return sy('Estoque, '+C.callMe+': '+st.length+' item(ns), '+old.length+' parado(s) há 3+ dias.','Olha o que tá no estoque, '+C.callMe+' ('+old.length+' parado(s) há 3+ dias):','Tem '+st.length+' no estoque, '+old.length+' encalhado(s) há 3+ dias:')+em('📦')+
-    '
-'+st.slice(0,8).map(function(x){var n=dbt(x.date,t);return '• '+x.name+' — '+(n<=0?'comprado hoje':n===1?'1 dia parado':n+' dias parado')+' ('+money(x.cost)+')'}).join('
-')+
-    (st.length>8?'
-… e mais '+(st.length-8):'')+extra+relatedNotes(k)+lol();
+    '\n'+st.slice(0,8).map(function(x){var n=dbt(x.date,t);return '• '+x.name+' — '+(n<=0?'comprado hoje':n===1?'1 dia parado':n+' dias parado')+' ('+money(x.cost)+')'}).join('\n')+
+    (st.length>8?'\n… e mais '+(st.length-8):'')+extra+relatedNotes(k)+lol();
 }
 
 function bestSaleR(p,k){
@@ -659,14 +637,10 @@ function modelStatsR(k){
   var avgDays=daysList.length?(daysList.reduce(function(a,b){return a+b},0)/daysList.length).toFixed(1).replace('.',','):null;
   var label=k.length?k.join(' '):'geral';
   return 'Média & giro ('+label+'):'+em('🎯')+
-    '
-• Comprados: '+buys.length+(avgBuy!==null?' (custo médio '+money(avgBuy)+')':'')+
-    '
-• Vendidos: '+sales.length+(avgSell!==null?' (venda média '+money(avgSell)+')':'')+
-    '
-• Lucro médio por venda: '+(avgLu!==null?sg(avgLu):'sem vendas')+
-    '
-• Tempo médio em estoque: '+(avgDays!==null?avgDays+' dias':'sem vínculo de compra')+
+    '\n• Comprados: '+buys.length+(avgBuy!==null?' (custo médio '+money(avgBuy)+')':'')+
+    '\n• Vendidos: '+sales.length+(avgSell!==null?' (venda média '+money(avgSell)+')':'')+
+    '\n• Lucro médio por venda: '+(avgLu!==null?sg(avgLu):'sem vendas')+
+    '\n• Tempo médio em estoque: '+(avgDays!==null?avgDays+' dias':'sem vínculo de compra')+
     relatedNotes(k);
 }
 
@@ -677,17 +651,12 @@ function simR(raw,n){
   if(/parado|encalh/.test(n)&&nums.length>=1){
     var totSale=nums[0],totCost=sum(stalled,function(x){return x.cost}),lu=totSale-totCost;
     return 'Simulação nos '+stalled.length+' item(ns) parado(s) há 3+ dias:'+em('🧮')+
-      '
-• Custo total preso: '+money(totCost)+'
-• Se vender tudo por: '+money(totSale)+'
-• Lucro estimado: '+sg(lu);
+      '\n• Custo total preso: '+money(totCost)+'\n• Se vender tudo por: '+money(totSale)+'\n• Lucro estimado: '+sg(lu);
   }
   if(nums.length>=2){
     var c=nums[0],v=nums[1];
     var lu2=v-c,mg=c>0?Math.round(lu2/c*100):0;
-    return 'Simulação rápida:'+em('🧮')+'
-• Compra: '+money(c)+' · Venda: '+money(v)+'
-• Lucro: '+sg(lu2)+' ('+(mg>=0?'+':'')+mg+'% sobre o custo)';
+    return 'Simulação rápida:'+em('🧮')+'\n• Compra: '+money(c)+' · Venda: '+money(v)+'\n• Lucro: '+sg(lu2)+' ('+(mg>=0?'+':'')+mg+'% sobre o custo)';
   }
   return null;
 }
@@ -699,14 +668,9 @@ function sumR(p,k){
   if(!its.length)return 'Não encontrei registros ('+lb+'), '+C.callMe+'.'+relatedNotes(k);
   var lu=sum(v,profit),avg=v.length?Math.round(lu/v.length):null;
   return sy('Resumo ('+lb+'):','Aqui vai o resumo ('+lb+'):','Olha o resumo ('+lb+'):')+em('🧾')+
-    '
-• Vendas: '+v.length+' ('+money(sum(v,function(x){return x.price}))+')
-• Compras: '+b.length+' ('+money(sum(b,function(x){return x.cost}))+')
-• Lucro líquido das vendas: '+sg(lu)+
-    (avg!==null?'
-• Lucro médio por venda: '+sg(avg):'')+
-    '
-• Ainda em estoque: '+b.filter(function(x){return !x.sold}).length+
+    '\n• Vendas: '+v.length+' ('+money(sum(v,function(x){return x.price}))+')\n• Compras: '+b.length+' ('+money(sum(b,function(x){return x.cost}))+')\n• Lucro líquido das vendas: '+sg(lu)+
+    (avg!==null?'\n• Lucro médio por venda: '+sg(avg):'')+
+    '\n• Ainda em estoque: '+b.filter(function(x){return !x.sold}).length+
     relatedNotes(k)+lol();
 }
 
@@ -718,23 +682,21 @@ function noteR(raw,n){
     return sy('Anotado, '+C.callMe+'.','Anotei aí, '+C.callMe+'!','Tá anotado, '+C.callMe+'!')+em('📝')+lol();
   }
   if(/apaga|limpa|deleta|exclui|esquece/.test(n)){
-    var qDel=nz(raw).replace(/ (apaga|apagar|limpa|limpar|deleta|deletar|exclui|excluir|esquece|nota|notas|anotacao|anotacoes|lembrete|lembretes|a|o|as|os|de|da|do) /g,' ').replace(/\s+/g,' ').trim();
+    var qDel=nz(raw).replace(/\b(apaga|apagar|limpa|limpar|deleta|deletar|exclui|excluir|esquece|nota|notas|anotacao|anotacoes|lembrete|lembretes|a|o|as|os|de|da|do)\b/g,' ').replace(/\s+/g,' ').trim();
     if(!qDel||/^(tudo|todas|todos)$/.test(qDel)){C.notes=[];return 'Todas as anotações foram apagadas.'}
     var before=C.notes.length;
     C.notes=C.notes.filter(function(x){return nz(x.t).indexOf(qDel)<0});
     var removed=before-C.notes.length;
     return removed?('Apaguei '+removed+' anotação(ões) com “'+qDel+'”.'):('Não achei anotação com “'+qDel+'”.');
   }
-  var qFind=nz(raw).replace(/ (minhas|ver|buscar|procurar|achar|nota|notas|anotacao|anotacoes|lembrete|lembretes|sobre|de|da|do|que|eu|anotei|pedi) /g,' ').replace(/\s+/g,' ').trim();
+  var qFind=nz(raw).replace(/\b(minhas|ver|buscar|procurar|achar|nota|notas|anotacao|anotacoes|lembrete|lembretes|sobre|de|da|do|que|eu|anotei|pedi)\b/g,' ').replace(/\s+/g,' ').trim();
   var list=C.notes;
   if(qFind&&!/^(o|a|os|as)$/.test(qFind)){
     var f=list.filter(function(x){return nz(x.t).indexOf(qFind)>-1});
     if(f.length)list=f;
   }
   if(!list.length)return 'Você ainda não tem anotações. Diga “anota aí...” para criar uma.';
-  return 'Suas anotações:'+em('📝')+'
-'+list.slice(-15).map(function(x){return '• '+x.t+' ('+fd(x.d)+')'}).join('
-');
+  return 'Suas anotações:'+em('📝')+'\n'+list.slice(-15).map(function(x){return '• '+x.t+' ('+fd(x.d)+')'}).join('\n');
 }
 
 function reactionR(n){
@@ -755,10 +717,10 @@ function reactionR(n){
 
 function answer(raw){
   var n=nz(raw).trim(),p,k,sim;
-  if(/^(anota|anote|lembra|lembre|guarda) /.test(n)||/anotac|lembrete| notas? |anotei/.test(n)){
+  if(/^(anota|anote|lembra|lembre|guarda)\b/.test(n)||/anotac|lembrete|\bnotas?\b|anotei/.test(n)){
     C.ctx.topic='notas';saveChat();return noteR(raw,n);
   }
-  if(/^(oi|ola|opa|e ai|fala|bom dia|boa tarde|boa noite) /.test(n)){
+  if(/^(oi|ola|opa|e ai|fala|bom dia|boa tarde|boa noite)\b/.test(n)){
     var g=greet(true);saveChat();return g;
   }
   var react=reactionR(n);
@@ -767,14 +729,14 @@ function answer(raw){
   sim=simR(raw,n);
   if(sim){C.ctx.topic='simulacao';saveChat();return sim;}
 
-  if(/ajuda|o que voce faz|comandos| ajudar /.test(n))return HELP;
+  if(/ajuda|o que voce faz|comandos|\bajudar\b/.test(n))return HELP;
 
   p=period(n);k=tokens(n);
   var isFollow=/^(e |e o |e a |e os |e as |e desse|e desse mes|e do mes passado|e no estoque|e de lucro)/.test(n);
   if(isFollow&&!p&&C.ctx.period)p=C.ctx.period;
   if(isFollow&&!k.length&&C.ctx.kw&&C.ctx.kw.length)k=C.ctx.kw.slice();
 
-  if(/compar|versus| vs |em relacao|melhor|pior|cresc|queda/.test(n)){
+  if(/compar|versus|\bvs\b|em relacao|melhor|pior|cresc|queda/.test(n)){
     C.ctx.topic='cmp';saveChat();return cmpR();
   }
   if(/maior lucro|mais deu lucro|mais lucrou|campe[ao] de lucro/.test(n)){
@@ -797,10 +759,8 @@ function answer(raw){
     C.ctx.topic='mes';C.ctx.period={a:ym()+'-01',b:ym()+'-31',l:'este mês',cur:1};saveChat();return mesR();
   }
   var fallback=pickVar([
-    {id:'f1',txt:'Não peguei bem essa, '+C.callMe+'.
-'+HELP},
-    {id:'f2',txt:'Ficou meio solto aqui pra mim, '+C.callMe+'. Tenta pedir o resumo do mês, item parado, maior lucro ou uma simulação.
-'+HELP}
+    {id:'f1',txt:'Não peguei bem essa, '+C.callMe+'.\n'+HELP},
+    {id:'f2',txt:'Ficou meio solto aqui pra mim, '+C.callMe+'. Tenta pedir o resumo do mês, item parado, maior lucro ou uma simulação.\n'+HELP}
   ],'fallback');
   return fallback;
 }
@@ -824,9 +784,7 @@ function openChat(){
   $('chat').hidden=false;document.body.style.overflow='hidden';
   if(!C.hist.length)C.hist.push({r:'b',t:greet(false)});
   var u=unseen();
-  if(u.length){C.hist.push({r:'b',t:sy('Avisos, '+C.callMe+':','Olha, tenho uns avisos pra você:','Ó, tem coisa pra ver:')+em('🔔')+'
-'+u.map(function(a){return '• '+a.t}).join('
-')});u.forEach(function(a){C.seen.push(a.k)})}
+  if(u.length){C.hist.push({r:'b',t:sy('Avisos, '+C.callMe+':','Olha, tenho uns avisos pra você:','Ó, tem coisa pra ver:')+em('🔔')+'\n'+u.map(function(a){return '• '+a.t}).join('\n')});u.forEach(function(a){C.seen.push(a.k)})}
   saveChat();upd();renderMsgs();updBadge();
 }
 function closeChat(){$('chat').hidden=true;document.body.style.overflow='';close();updBadge()}
