@@ -427,9 +427,9 @@ function defaultChat(){
     name:'Sócio Bot',
     photo:'',
     callMe:'chefe',
-    mode:'socio', // 'serio' | 'socio' | 'despojado'
-    emojis:'medio', // 'nenhum' | 'medio' | 'alto'
-    laugh:'kkk', // 'nenhuma' | 'kkk' | 'haha'
+    mode:'socio',
+    emojis:'medio',
+    laugh:'kkk',
     notes:[],
     mem:{period:null,topic:null},
     alertSeenDay:'',
@@ -526,7 +526,6 @@ document.addEventListener('change',function(e){if(e.target.id==='msel'){selMonth
 
 // ---------- Lógica e helpers do Bot Offline ----------
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s?%]/g,' ').replace(/\s+/g,' ').trim()}
-function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function dbt(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)}
 function addDays(s,n){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function prevYm(base){var p=(base||ym()).split('-').map(Number),d=new Date(p[0],p[1]-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
@@ -575,7 +574,7 @@ function getAlert(){
         text:tone(
           'Aviso de estoque, '+C.callMe+': o item **'+oldest.name+'** está parado há **'+days+' dias** (custo de '+money(oldest.cost)+'). Recomendo revisar o anúncio para girar o capital.'+em('alert'),
           'E aí, '+C.callMe+'! Passando pra avisar: o **'+oldest.name+'** já tá no estoque há **'+days+' dias** ('+money(oldest.cost)+' empatados). Já deu um gás no anúncio dele pra girar esse caixa?'+em('fire'),
-          'Fala '+C.callMe+'! Ó, o **'+oldest.name+'** já tá mofando faz **'+days+' dias** no estoque'+ri()+'. Bora caprichar no anúncio e botar esse dinheiro pra rodar!' +em('alert')
+          'Fala '+C.callMe+'! Ó, o **'+oldest.name+'** já tá mofando faz **'+days+' dias** no estoque'+ri()+'. Bora caprichar no anúncio e botar esse dinheiro pra rodar!'+em('alert')
         )
       };
     }
@@ -590,8 +589,8 @@ function getAlert(){
       key:'up_'+cur+'_'+pct,
       text:tone(
         'Atualização mensal, '+C.callMe+': o lucro de '+mlabel(cur).toLowerCase()+' atingiu **'+money(curLu)+'**, superando o mês anterior em **'+pct+'%**.'+em('money'),
-        'Boa, '+C.callMe+'! Seu lucro desse mês já bateu **'+money(curLu)+'** — isso é **'+pct+'% acima** do mês passado. Ritmo forte!' +em('fire'),
-        'Olha o homem voando, '+C.callMe+'! Lucro do mês já tá em **'+money(curLu)+'**, **'+pct+'% maior** que mês passado'+ri()+'!' +em('money')
+        'Boa, '+C.callMe+'! Seu lucro desse mês já bateu **'+money(curLu)+'** — isso é **'+pct+'% acima** do mês passado. Ritmo forte!'+em('fire'),
+        'Olha o homem voando, '+C.callMe+'! Lucro do mês já tá em **'+money(curLu)+'**, **'+pct+'% maior** que mês passado'+ri()+'!'+em('money')
       )
     };
   }
@@ -601,7 +600,7 @@ function getAlert(){
       text:tone(
         'Resumo rápido, '+C.callMe+': você possui **'+stock.length+(stock.length===1?' item':' itens')+'** em estoque ('+money(sum(stock,function(x){return x.cost}))+' investidos). Como posso ajudar?'+em('ok'),
         'Salve, '+C.callMe+'! Você tá com **'+stock.length+(stock.length===1?' peça':' peças')+'** prontas pra girar no estoque ('+money(sum(stock,function(x){return x.cost}))+'). Quer ver o gráfico do mês ou algum item?'+em('wave'),
-        'E aí '+C.callMe+', tudo na paz? Tem **'+stock.length+(stock.length===1?' item':' itens')+'** esperando comprador no estoque'+ri()+'. Manda a boa!' +em('wave')
+        'E aí '+C.callMe+', tudo na paz? Tem **'+stock.length+(stock.length===1?' item':' itens')+'** esperando comprador no estoque'+ri()+'. Manda a boa!'+em('wave')
       )
     };
   }
@@ -626,8 +625,7 @@ function updHeader(){
   $('c-sub').textContent='Offline · '+modeLabel();
 }
 function bub(m){
-  var html='<div class="mb '+(m.r==='u'?'u':m.r==='s'?'s':'b')+'">'+esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(m.card||'')+'</div>';
-  return html;
+  return '<div class="mb '+(m.r==='u'?'u':m.r==='s'?'s':'b')+'">'+esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(m.card||'')+'</div>';
 }
 function renderMsgs(){
   var el=$('c-msgs');
@@ -662,7 +660,6 @@ function closeChat(){
   close();
 }
 
-// ---------- Parser de período & métricas ----------
 var MNAMES=[
   ['janeiro','01'],['jan','01'],['fevereiro','02'],['fev','02'],['marco','03'],['mar','03'],
   ['abril','04'],['abr','04'],['maio','05'],['mai','05'],['junho','06'],['jun','06'],
@@ -697,8 +694,7 @@ function avgIntervalDays(list,per){
   if(list.length===1){
     if(per&&per.type==='month'){
       var p=per.val.split('-').map(Number);
-      var dim=(per.val===ym())?new Date().getDate():new Date(p[0],p[1],0).getDate();
-      return dim;
+      return (per.val===ym())?new Date().getDate():new Date(p[0],p[1],0).getDate();
     }
     return null;
   }
@@ -743,7 +739,7 @@ function buildMonthChartCard(mm){
 
   var intro=tone(
     'Segue o relatório detalhado de **'+mlabel(mm)+'**, '+C.callMe+':'+em('chart'),
-    'Ta na mão o raio-x completo de **'+mlabel(mm)+'**, '+C.callMe+':'+em('chart'),
+    'Tá na mão o raio-x completo de **'+mlabel(mm)+'**, '+C.callMe+':'+em('chart'),
     'Puxei o gráfico detalhado de **'+mlabel(mm)+'** pra você, '+C.callMe+ri()+':'+em('chart')
   );
   var body='
@@ -814,7 +810,6 @@ function replyTo(raw){
   var per=detectPeriod(q);
   if(per)C.mem.period=per;
 
-  // 1. Anotações rápidas ("lembra que..." / "anota ai...")
   var noteMatch=raw.match(/^(?:chat[,!\s]*)?(?:lembra(?:r)? que|anota(?:\s+a[ií])?|salva(?:\s+a[ií])?|guarda(?:\s+a[ií])?)\s+(.+)/i);
   if(noteMatch&&noteMatch[1]){
     var txt=noteMatch[1].trim();
@@ -842,7 +837,6 @@ function replyTo(raw){
 '+listN)};
   }
 
-  // 2. Gráfico detalhado do mês
   if(/ (grafico|detalhado|raio x|resumo visual) /.test(q)){
     C.mem.topic='grafico';
     var targetM=(per&&per.type==='month')?per.val:(C.mem.period&&C.mem.period.type==='month'?C.mem.period.val:ym());
@@ -850,7 +844,6 @@ function replyTo(raw){
     return buildMonthChartCard(targetM);
   }
 
-  // 3. Comparativo mês vs mês passado
   if(/ (compar|versus|vs|diferenca para o mes|em relacao ao mes) /.test(q)){
     C.mem.topic='comparativo';
     var mNow=(per&&per.type==='month')?per.val:ym();
@@ -859,7 +852,6 @@ function replyTo(raw){
     return buildCompareReply(mNow,mPrev);
   }
 
-  // 4. Comemoração / boa notícia ("fiz duas compras e to feliz", "vendi", "fechei")
   if(/ (feliz|animado|top|show|consegui|fechei|bati|mandou bem|bom demais|otimo) /.test(q)&&/ (compra|compras|venda|vendas|lucro|estoque|cliente|item|ps3|ps4|console) /.test(q)){
     var isBuy=/ (compra|compras|comprei|peguei) /.test(q);
     return {t:tone(
@@ -869,7 +861,6 @@ function replyTo(raw){
     )};
   }
 
-  // 5. Cumprimentos / identidade / agradecimentos
   if(/^(oi|ola|opa|e ai|eae|fala|salve|bom dia|boa tarde|boa noite|tudo bem|td bem|blz|beleza)(\s|$|\?)/.test(q)){
     var stockNow=S.items.filter(function(i){return i.type==='compra'&&!i.sold});
     return {t:tone(
@@ -882,7 +873,7 @@ function replyTo(raw){
     return {t:tone(
       'Sou '+C.name+', seu assistente local do app Vendas. Consulto vendas, compras, estoque parado, comparativos mensais, gráficos detalhados e anotações — tudo offline.'+em('ok'),
       'Eu sou o '+C.name+', seu parceiro de números aqui no app, '+C.callMe+'. Puxo gráfico detalhado do mês, comparo mês atual com anterior, vejo item parado no estoque, ticket médio e salvo anotações rápidas — 100% offline.'+em('fire'),
-      'Sou o '+C.name+', seu braço direito no brique'+ri()+'. Faço conta de lucro, mostro gráfico do mês, aviso o que tá parado no estoque e guardo suas anotações sem precisar de internet!' +em('wave')
+      'Sou o '+C.name+', seu braço direito no brique'+ri()+'. Faço conta de lucro, mostro gráfico do mês, aviso o que tá parado no estoque e guardo suas anotações sem precisar de internet!'+em('wave')
     )};
   }
   if(/ (valeu|obrigado|obrigada|tmj|tamo junto|perfeito|show de bola) /.test(q)){
@@ -893,7 +884,6 @@ function replyTo(raw){
     )};
   }
 
-  // 6. Item parado há mais dias no estoque
   if(/ (parado|mais tempo|mais dias|encalhado|antigo no estoque|velho no estoque) /.test(q)){
     C.mem.topic='parado';saveChat();
     var stock=S.items.filter(function(i){return i.type==='compra'&&!i.sold}).sort(older);
@@ -915,7 +905,6 @@ function replyTo(raw){
     )};
   }
 
-  // 7. Última venda / melhor venda
   if(/ (ultima venda|ultimo item vendido|vendi por ultimo) /.test(q)){
     C.mem.topic='ultima_venda';saveChat();
     var last=S.items.filter(function(i){return i.type==='venda'}).sort(newer)[0];
@@ -934,12 +923,11 @@ function replyTo(raw){
     var best=vs.slice().sort(function(a,b){return profit(b)-profit(a)})[0];
     return {t:tone(
       'A venda de maior lucro em '+pUse.label+' foi **'+best.name+'** ('+fd(best.date)+'), com lucro de **'+money(profit(best))+'** (venda por '+money(best.price)+').'+em('money'),
-      'A campeã de lucro em '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'): deixou **'+money(profit(best))+'** limpos!' +em('fire'),
-      'A braba de '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'), rendeu **'+money(profit(best))+'** de lucro'+ri()+'!' +em('fire')
+      'A campeã de lucro em '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'): deixou **'+money(profit(best))+'** limpos!'+em('fire'),
+      'A braba de '+pUse.label+' foi o **'+best.name+'** ('+fd(best.date)+'), rendeu **'+money(profit(best))+'** de lucro'+ri()+'!'+em('fire')
     )};
   }
 
-  // 8. Consulta por produto específico
   var prod=findProductQuery(q);
   if(prod&&!/ (todos|geral|mes|meses) /.test(q)){
     var mBuys=S.items.filter(function(i){return i.type==='compra'&&norm(i.name).indexOf(prod)>-1});
@@ -968,7 +956,6 @@ function replyTo(raw){
     }
   }
 
-  // 9. Consultas de Compras, Vendas, Lucro, Ticket Médio, Meta e Estoque (com memória de período)
   var pCtx=per||C.mem.period||{type:'month',val:ym(),label:mlabel(ym()).toLowerCase()};
   var isFollowUp=/^(e |e o |e a |e os |e as )/.test(q);
   var topic=null;
@@ -1030,7 +1017,6 @@ function replyTo(raw){
       )};
     }
 
-    // vendas_lucro
     var itsP=filterByPeriod(S.items,pCtx);
     var vsP=itsP.filter(function(i){return i.type==='venda'});
     var bsP=itsP.filter(function(i){return i.type==='compra'});
@@ -1043,7 +1029,6 @@ function replyTo(raw){
     )};
   }
 
-  // Fallback claro e útil
   return {t:tone(
     'Não identifiquei esse pedido nas minhas regras locais, '+C.callMe+'. Você pode perguntar sobre gráfico do mês, comparativo com mês passado, compras do mês, item parado no estoque, lucro por produto ou pedir “anota aí...”.',
     'Essa fugiu do meu radar aqui no modo offline, '+C.callMe+'. Tenta me pedir o **gráfico detalhado desse mês**, **comparar com o mês passado**, **item parado no estoque**, **compras do mês** ou mandar um **“anota aí...”**.'+em('note'),
