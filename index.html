@@ -113,13 +113,16 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 .cid small{font-size:11px;color:var(--muted)}
 .av{width:52px;height:52px;border-radius:50%;background:#0f3d25 center/cover no-repeat;color:var(--g);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
 .av.big{width:72px;height:72px;font-size:28px}
-.coff{max-width:520px;width:calc(100% - 40px);margin:12px auto 0;background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.35);color:#ff8a8a;border-radius:12px;padding:10px 12px;font-size:13px}
-.coff[hidden]{display:none}
 .cm{flex:1;overflow-y:auto;max-width:520px;width:100%;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
 .mb{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
 .mb.b{align-self:flex-start;background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .mb.u{align-self:flex-end;background:#0f3d25;color:#eafff3;border-bottom-right-radius:6px}
 .mb.s{align-self:center;max-width:92%;background:none;color:var(--muted);font-size:12.5px;text-align:center}
+.mb.typing{display:inline-flex;align-items:center;gap:5px;padding:13px 16px;min-width:58px}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--g);opacity:.35;animation:tdotPulse 1.2s infinite ease-in-out}
+.tdot:nth-child(2){animation-delay:.2s}
+.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tdotPulse{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-4px);opacity:1}}
 .cin{display:flex;gap:10px;max-width:520px;width:100%;margin:0 auto;padding:10px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
 .cin input{flex:1;border-radius:999px;padding:13px 18px}
 .csend{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--g);color:#000;cursor:pointer;display:grid;place-items:center}
@@ -127,7 +130,6 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 .gav{display:flex;align-items:center;gap:16px}.gbt{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .up{background:var(--s2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--text);margin:0;cursor:pointer}
 .lnk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
-#g-per{min-height:110px;font-size:15px;font-family:inherit}
 .chatbtn{position:relative}.bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}.bdg[hidden]{display:none}
 .mb.w{width:92%;max-width:92%}.bz{margin-top:10px}.br{display:grid;grid-template-columns:88px 1fr auto;gap:8px;align-items:center;font-size:12px;margin-top:8px}.br span{color:var(--muted)}.br i{height:8px;background:var(--line2);border-radius:9px;overflow:hidden}.br b{display:block;height:100%;border-radius:9px}.br em{font-style:normal;font-weight:600}.bz svg{margin-top:12px}
 /* CHAT:FIM */
@@ -138,7 +140,6 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
   <header>
     <div class="sub"><h1>Vendas</h1><button class="pill" id="install" data-act="install">Instalar</button></div>
     <!-- CHAT:INÍCIO --><button class="chatbtn" data-act="chat" aria-label="Abrir chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat<span class="bdg" id="c-bdg" hidden></span></button><!-- CHAT:FIM -->
-    
   </header>
   <div id="ios">Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</div>
   <div id="app"></div>
@@ -445,12 +446,20 @@ document.addEventListener('change',function(e){if(e.target.id==='msel'){selMonth
 
 // ===== CHAT:INÍCIO =====
 var CK='vendas:chat';
+var typingTimer=null, isTyping=false;
 function normChat(r){
-  var d={name:'Jarvis',photo:'',callMe:'chefe',style:'serio',emoji:1,laugh:false,hist:[],notes:[],seen:[]};
+  var d={
+    name:'Jarvis',photo:'',callMe:'chefe',style:'serio',emoji:1,laugh:false,
+    hist:[],notes:[],seen:[],
+    ctx:{topic:null,period:null,kw:[],lastGreetAt:0,lastSaid:[]}
+  };
   if(r&&typeof r==='object')Object.keys(d).forEach(function(k){if(r[k]!==undefined&&r[k]!==null)d[k]=r[k]});
   ['hist','notes','seen'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});
   d.hist=d.hist.filter(function(m){return m&&typeof m.t==='string'});
   d.notes=d.notes.filter(function(m){return m&&typeof m.t==='string'});
+  if(!d.ctx||typeof d.ctx!=='object')d.ctx={topic:null,period:null,kw:[],lastGreetAt:0,lastSaid:[]};
+  if(!Array.isArray(d.ctx.kw))d.ctx.kw=[];
+  if(!Array.isArray(d.ctx.lastSaid))d.ctx.lastSaid=[];
   if(['serio','amigo','informal'].indexOf(d.style)<0)d.style='serio';
   d.emoji=[0,1,2].indexOf(+d.emoji)<0?1:+d.emoji;d.laugh=!!d.laugh;
   if(!String(d.callMe).trim())d.callMe='chefe';
@@ -459,7 +468,13 @@ function normChat(r){
 }
 function loadChat(){try{return normChat(JSON.parse(localStorage.getItem(CK)))}catch(e){return normChat(null)}}
 var C=loadChat();
-function saveChat(){C.hist=C.hist.slice(-40);C.notes=C.notes.slice(-200);C.seen=C.seen.slice(-200);try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+function saveChat(){
+  C.hist=C.hist.slice(-40);
+  C.notes=C.notes.slice(-200);
+  C.seen=C.seen.slice(-200);
+  if(C.ctx&&Array.isArray(C.ctx.lastSaid))C.ctx.lastSaid=C.ctx.lastSaid.slice(-8);
+  try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}
+}
 function setAv(el,photo,name){var ok=photo&&String(photo).indexOf('data:image/')===0;el.style.backgroundImage=ok?'url("'+photo+'")':'';el.textContent=ok?'':String(name||'?').trim().charAt(0).toUpperCase()}
 function nz(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function dbt(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)}
@@ -474,6 +489,16 @@ function sg(v){return (v<0?'−':'')+money(Math.abs(v))}
 function sy(a,b,c){return C.style==='serio'?a:C.style==='amigo'?b:c}
 function em(a,b){return C.emoji>=2?' '+a+(b||''):C.emoji===1?' '+a:''}
 function lol(){return C.laugh&&C.style!=='serio'?(C.style==='informal'?' kkkkk':' kkk'):''}
+function pickVar(pool,tag){
+  var seen=C.ctx.lastSaid||[];
+  var fresh=pool.filter(function(item){return seen.indexOf(tag+':'+item.id)<0});
+  var list=fresh.length?fresh:pool;
+  var chosen=list[Math.floor(Math.random()*list.length)];
+  seen.push(tag+':'+chosen.id);
+  C.ctx.lastSaid=seen.slice(-8);
+  return chosen.txt;
+}
+
 function bars(rows){
   var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r.v)}).concat(1));
   return rows.map(function(r){return '<div class="br"><span>'+r.l+'</span><i><b style="width:'+Math.max(2,Math.abs(r.v)/mx*100)+'%;background:'+r.c+'"></b></i><em>'+sg(r.v)+'</em></div>'}).join('');
@@ -495,31 +520,62 @@ function alerts(){
 }
 function unseen(){return alerts().filter(function(a){return C.seen.indexOf(a.k)<0})}
 function updBadge(){var n=unseen().length,b=$('c-bdg');if(!b)return;b.hidden=!n;b.textContent=n>9?'9+':n}
-function greet(){
+
+function greet(isOi){
+  var now=Date.now();
+  var recentSale=isOi&&(now-(C.ctx.lastGreetAt||0)<180000);
+  C.ctx.lastGreetAt=now;
   var ls=S.items.filter(function(i){return i.type==='venda'}).sort(newer)[0];
-  var t=sy('Olá, '+C.callMe+'. Às suas ordens.','E aí, '+C.callMe+'! Como posso ajudar?','Fala, '+C.callMe+'! Bora ver os números?')+em('👋');
-  if(ls){var n=dbt(ls.date,today());t+=' Sua última venda foi '+(n<=0?'hoje':n===1?'ontem':'há '+n+' dias')+' ('+ls.name+').'}else t+=' Ainda não há vendas registradas.';
-  return t+lol();
+  var base=pickVar([
+    {id:'g1',txt:sy('Olá, '+C.callMe+'. Às suas ordens.','E aí, '+C.callMe+'! Como posso ajudar?','Fala, '+C.callMe+'! Tudo certo por aí?')+em('👋')},
+    {id:'g2',txt:sy('Bom dia / boa tarde, '+C.callMe+'. Em que posso auxiliar?','Salve, '+C.callMe+'! Bora olhar o giro de hoje?','E aí '+C.callMe+', na atividade?')+em('⚡')},
+    {id:'g3',txt:sy('Pronto para consultar os números, '+C.callMe+'.','Fala, '+C.callMe+'! Quer puxar o mês, estoque ou fazer conta?','Opa, '+C.callMe+'! Manda a boa que eu puxo os dados')+em('🚀')},
+    {id:'g4',txt:sy('Olá, '+C.callMe+'. Dados locais carregados.','Fala parceiro, '+C.callMe+'! Como tá o corre hoje?','E aí '+C.callMe+', bora girar esse estoque?')+em('💰')}
+  ],'greet');
+  if(!recentSale&&ls){
+    var n=dbt(ls.date,today());
+    var tail=pickVar([
+      {id:'s1',txt:' Última venda: '+(n<=0?'hoje':n===1?'ontem':'há '+n+' dias')+' ('+ls.name+').'},
+      {id:'s2',txt:' Pra lembrar: última saída foi '+(n<=0?'hoje':n===1?'ontem':'há '+n+' dias')+' — '+ls.name+'.'},
+      {id:'s3',txt:''}
+    ],'sale_tail');
+    base+=tail.txt;
+  }else if(!isOi&&!ls){
+    base+=' Ainda não há vendas registradas.';
+  }
+  return base+lol();
 }
-var HELP='Posso mostrar:\n• resumo do mês (gráfico)\n• comparar com o mês passado\n• itens parados no estoque\n• resumo por produto ou período (ex.: “vendas de playstation no mês”, “lucro de hoje”)\n• anotações (“anota aí...”, “lembra que...”)';
+
+var HELP='Posso mostrar:\n• resumo do mês (gráfico, ritmo e projeção)\n• comparar com o mês passado\n• itens parados no estoque e capital preso\n• maior lucro e média/giro por modelo\n• simulação rápida (ex.: “comprei por 450 e vendo por 700”)\n• anotações (“anota aí...”, “ver notas”, “apagar nota...”)\n• resumo por produto ou período (ex.: “vendas de ps3 no mês”, “lucro de hoje”)';
+
 function mesR(){
   var m=ym(),s=mstat(m),dd=new Date().getDate(),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),rt=s.lu/dd;
-  var t=sy('Resumo de '+mlabel(m)+', '+C.callMe+':','Bora ver como tá o mês, '+C.callMe+'!','Olha só como tá o mês, '+C.callMe+':')+em('📊')+
+  var head=pickVar([
+    {id:'m1',txt:sy('Resumo de '+mlabel(m)+', '+C.callMe+':','Bora ver como tá o mês, '+C.callMe+'!','Olha só como tá o mês, '+C.callMe+':')+em('📊')},
+    {id:'m2',txt:sy('Balanço parcial de '+mlabel(m)+', '+C.callMe+':','Raio-x do mês na tela, '+C.callMe+':','Dá uma olhada no ritmo do mês, '+C.callMe+':')+em('📈')}
+  ],'mes');
+  var t=head+
     '\n• Vendas: '+s.v+' ('+money(s.fat)+')\n• Compras: '+s.c+' ('+money(s.inv)+')\n• Diferença (vendas − compras): '+sg(s.fat-s.inv)+'\n• Lucro líquido: '+sg(s.lu)+
-    '\n• Ritmo médio: '+sg(rt)+' por dia (≈ '+(s.v/dd*7).toFixed(1).replace('.',',')+' vendas por semana)\n• Projeção para o fim do mês: '+sg(rt*dim);
+    '\n• Ritmo médio: '+sg(rt)+' por dia (≈ '+(s.v/dd*7).toFixed(1).replace('.',',')+' vendas por semana)\n• Projeção para o fim do mês: '+sg(rt*dim)+lol();
   return {r:'b',t:t,k:'mes',m:m};
 }
+
 function cmpR(){
   var a=mstat(ym()),b=mstat(prevYm()),d=a.lu-b.lu,p=b.lu>0?Math.round(d/b.lu*100):null;
-  var t=sy('Comparativo, '+C.callMe+' (mês atual ainda em andamento):','Vamos comparar com o mês passado, '+C.callMe+'!','Bora comparar com o mês passado:')+em('⚖️')+
+  var head=pickVar([
+    {id:'c1',txt:sy('Comparativo, '+C.callMe+' (mês atual em andamento):','Vamos comparar com o mês passado, '+C.callMe+'!','Bora comparar com o mês passado:')+em('⚖️')},
+    {id:'c2',txt:sy('Análise comparativa mensal, '+C.callMe+':','Olha o frente a frente com o mês passado, '+C.callMe+':','Comparando mês atual x anterior, '+C.callMe+':')+em('📊')}
+  ],'cmp');
+  var t=head+
     '\n• Lucro: '+sg(a.lu)+' contra '+sg(b.lu)+' ('+(d>=0?'+':'')+sg(d)+(p===null?'':', '+(p>=0?'+':'')+p+'%')+')'+
     '\n• Vendas: '+a.v+' contra '+b.v+' ('+money(a.fat)+' contra '+money(b.fat)+')\n• Compras: '+a.c+' contra '+b.c+' ('+money(a.inv)+' contra '+money(b.inv)+')\n'+
     (d>0?'Você está à frente do mês passado.'+em('🔥')+lol():d<0?'Ainda abaixo do mês passado, mas dá para virar.':'Lucro igual ao do mês passado.');
   return {r:'b',t:t,k:'cmp'};
 }
+
 var MN=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-var STOPW=/^(vend|compr|lucr|resum|fatur|gast|invest|ganh|balan|period|grafic|compar|anterior|estoq|parad|encalh|quant|passad|ultim|mostr|geral|tudo|todo|esse|este|dest|meu|minh|sobre|desde|entre|tenho|como|qual|foram|itens|item|mes|hoje|ontem|semana|ano|dias|dia|para|por|com|uma|uns|dos|das|nos|nas|que|tem)/;
-function tokens(n){return n.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=3&&!STOPW.test(w)&&MN.indexOf(w)<0})}
+var STOPW=/^(vend|compr|lucr|resum|fatur|gast|invest|ganh|balan|period|grafic|compar|anterior|estoq|parad|encalh|quant|passad|ultim|mostr|geral|tudo|todo|esse|este|dest|meu|minh|sobre|desde|entre|tenho|como|qual|foram|itens|item|mes|hoje|ontem|semana|ano|dias|dia|para|por|com|uma|uns|dos|das|nos|nas|que|tem|maior|melhor|giro|media|margem|simula)/;
+function tokens(n){return n.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=2&&!STOPW.test(w)&&MN.indexOf(w)<0})}
 function period(n){
   var t=today(),y=new Date().getFullYear(),mo=new Date().getMonth(),i,key;
   if(/\bhoje\b/.test(n))return {a:t,b:t,l:'hoje'};
@@ -531,65 +587,227 @@ function period(n){
   if(/\bmes\b/.test(n))return {a:ym()+'-01',b:ym()+'-31',l:'este mês',cur:1};
   return null;
 }
-function hit(i,k){return !k.length||k.some(function(w){return nz(i.name).indexOf(w)>-1})}
+function hit(i,k){return !k.length||k.some(function(w){return nz(i.name).indexOf(w)>-1||nz(i.note||'').indexOf(w)>-1})}
+
+function relatedNotes(k){
+  if(!k.length||!C.notes.length)return '';
+  var m=C.notes.filter(function(x){return k.some(function(w){return nz(x.t).indexOf(w)>-1})});
+  if(!m.length)return '';
+  return '\n📌 Nota salva: '+m.slice(-2).map(function(x){return '“'+x.t+'”'}).join(' · ');
+}
+
 function stockR(k){
   var t=today(),st=S.items.filter(function(i){return i.type==='compra'&&!i.sold&&hit(i,k)}).sort(function(a,b){return a.date.localeCompare(b.date)});
-  if(!st.length)return k.length?'Não achei esse item no estoque, '+C.callMe+'. Pode já ter sido vendido.':'O estoque está vazio, '+C.callMe+'.'+em('✅');
-  var old=st.filter(function(x){return dbt(x.date,t)>=3}).length;
-  return sy('Estoque, '+C.callMe+': '+st.length+' item(ns), '+old+' parado(s) há 3+ dias.','Olha o que tá no estoque, '+C.callMe+' ('+old+' parado(s) há 3+ dias):','Tem '+st.length+' no estoque, '+old+' encalhado(s) há 3+ dias:')+em('📦')+'\n'+
-    st.slice(0,8).map(function(x){var n=dbt(x.date,t);return '• '+x.name+' — '+(n<=0?'comprado hoje':n===1?'1 dia parado':n+' dias parado')+' ('+money(x.cost)+')'}).join('\n')+(st.length>8?'\n… e mais '+(st.length-8):'');
+  if(!st.length)return (k.length?'Não achei esse item no estoque, '+C.callMe+'. Pode já ter sido vendido.':'O estoque está vazio, '+C.callMe+'.'+em('✅'))+relatedNotes(k);
+  var old=st.filter(function(x){return dbt(x.date,t)>=3});
+  var preso=sum(old,function(x){return x.cost});
+  var big=old.slice().sort(function(a,b){return b.cost-a.cost})[0];
+  var extra='\n• Capital preso em itens parados (3+ dias): '+money(preso)+(big?' (maior retenção: '+big.name+' · '+money(big.cost)+')':'');
+  return sy('Estoque, '+C.callMe+': '+st.length+' item(ns), '+old.length+' parado(s) há 3+ dias.','Olha o que tá no estoque, '+C.callMe+' ('+old.length+' parado(s) há 3+ dias):','Tem '+st.length+' no estoque, '+old.length+' encalhado(s) há 3+ dias:')+em('📦')+
+    '\n'+st.slice(0,8).map(function(x){var n=dbt(x.date,t);return '• '+x.name+' — '+(n<=0?'comprado hoje':n===1?'1 dia parado':n+' dias parado')+' ('+money(x.cost)+')'}).join('\n')+
+    (st.length>8?'\n… e mais '+(st.length-8):'')+extra+relatedNotes(k)+lol();
 }
+
+function bestSaleR(p,k){
+  var vs=S.items.filter(function(i){return i.type==='venda'&&(!p||(i.date>=p.a&&i.date<=p.b))&&hit(i,k)});
+  if(!vs.length)return 'Não encontrei vendas para calcular maior lucro em '+(p?p.l:'todo o período')+', '+C.callMe+'.';
+  var best=vs.slice().sort(function(a,b){return profit(b)-profit(a)})[0];
+  var lu=profit(best);
+  return sy('Maior lucro em '+(p?p.l:'todo o histórico')+': '+best.name+' ('+sg(lu)+', venda '+money(best.price)+' / custo '+money(best.cost)+').',
+    'A venda que mais deu lucro em '+(p?p.l:'todo o período')+', '+C.callMe+', foi '+best.name+' — deixou '+sg(lu)+' limpos!'+em('🔥'),
+    'A braba de lucro foi '+best.name+' ('+sg(lu)+'), '+C.callMe+'! Pagou '+money(best.cost)+' e vendeu por '+money(best.price)+em('💰'))+lol();
+}
+
+function modelStatsR(k){
+  var buys=S.items.filter(function(i){return i.type==='compra'&&hit(i,k)});
+  var sales=S.items.filter(function(i){return i.type==='venda'&&hit(i,k)});
+  if(!buys.length&&!sales.length)return null;
+  var avgLu=sales.length?Math.round(sum(sales,profit)/sales.length):null;
+  var avgBuy=buys.length?Math.round(sum(buys,function(x){return x.cost})/buys.length):null;
+  var avgSell=sales.length?Math.round(sum(sales,function(x){return x.price})/sales.length):null;
+  var daysList=[];
+  sales.forEach(function(s){
+    if(s.purchaseId){var pu=find(s.purchaseId);if(pu&&pu.date&&s.date>=pu.date)daysList.push(dbt(pu.date,s.date))}
+  });
+  var avgDays=daysList.length?(daysList.reduce(function(a,b){return a+b},0)/daysList.length).toFixed(1).replace('.',','):null;
+  var label=k.length?k.join(' '):'geral';
+  return 'Média & giro ('+label+'):'+em('🎯')+
+    '\n• Comprados: '+buys.length+(avgBuy!==null?' (custo médio '+money(avgBuy)+')':'')+
+    '\n• Vendidos: '+sales.length+(avgSell!==null?' (venda média '+money(avgSell)+')':'')+
+    '\n• Lucro médio por venda: '+(avgLu!==null?sg(avgLu):'sem vendas')+
+    '\n• Tempo médio em estoque: '+(avgDays!==null?avgDays+' dias':'sem vínculo de compra')+
+    relatedNotes(k);
+}
+
+function simR(raw,n){
+  var nums=(raw.match(/\d+(?:[.,]\d+)?/g)||[]).map(num).filter(function(x){return !isNaN(x)&&x>0});
+  var t=today();
+  var stalled=S.items.filter(function(i){return i.type==='compra'&&!i.sold&&dbt(i.date,t)>=3});
+  if(/parado|encalh/.test(n)&&nums.length>=1){
+    var totSale=nums[0],totCost=sum(stalled,function(x){return x.cost}),lu=totSale-totCost;
+    return 'Simulação nos '+stalled.length+' item(ns) parado(s) há 3+ dias:'+em('🧮')+
+      '\n• Custo total preso: '+money(totCost)+'\n• Se vender tudo por: '+money(totSale)+'\n• Lucro estimado: '+sg(lu);
+  }
+  if(nums.length>=2){
+    var c=nums[0],v=nums[1];
+    if(/vendo|venda|por/.test(n)&&/comprei|custo|paguei/.test(n)&&n.indexOf('vendo')>n.indexOf('comprei')){
+      // mantém ordem comprando -> vendendo
+    }
+    var lu2=v-c,mg=c>0?Math.round(lu2/c*100):0;
+    return 'Simulação rápida:'+em('🧮')+'\n• Compra: '+money(c)+' · Venda: '+money(v)+'\n• Lucro: '+sg(lu2)+' ('+(mg>=0?'+':'')+mg+'% sobre o custo)';
+  }
+  return null;
+}
+
 function sumR(p,k){
   var its=S.items.filter(function(i){return (!p||(i.date>=p.a&&i.date<=p.b))&&hit(i,k)}),
     v=its.filter(function(i){return i.type==='venda'}),b=its.filter(function(i){return i.type==='compra'});
   var lb=(k.length?k.join(' ')+' · ':'')+(p?p.l:'todo o período');
-  if(!its.length)return 'Não encontrei registros ('+lb+'), '+C.callMe+'.';
-  return sy('Resumo ('+lb+'):','Aqui vai o resumo ('+lb+'):','Olha o resumo ('+lb+'):')+em('🧾')+'\n• Vendas: '+v.length+' ('+money(sum(v,function(x){return x.price}))+')\n• Compras: '+b.length+' ('+money(sum(b,function(x){return x.cost}))+')\n• Lucro líquido das vendas: '+sg(sum(v,profit))+
-    '\n• Ainda em estoque: '+b.filter(function(x){return !x.sold}).length;
+  if(!its.length)return 'Não encontrei registros ('+lb+'), '+C.callMe+'.'+relatedNotes(k);
+  var lu=sum(v,profit),avg=v.length?Math.round(lu/v.length):null;
+  return sy('Resumo ('+lb+'):','Aqui vai o resumo ('+lb+'):','Olha o resumo ('+lb+'):')+em('🧾')+
+    '\n• Vendas: '+v.length+' ('+money(sum(v,function(x){return x.price}))+')\n• Compras: '+b.length+' ('+money(sum(b,function(x){return x.cost}))+')\n• Lucro líquido das vendas: '+sg(lu)+
+    (avg!==null?'\n• Lucro médio por venda: '+sg(avg):'')+
+    '\n• Ainda em estoque: '+b.filter(function(x){return !x.sold}).length+
+    relatedNotes(k)+lol();
 }
+
 function noteR(raw,n){
   if(/^(anota|anote|lembra|lembre|guarda)/.test(n)){
     var c=raw.replace(/^\s*(anota\w*|anote|lembr\w*|guarda\w*)(\s+(aí|ai|aê|ae|isso|que|pra mim))*[\s,:\-–]*/i,'').trim();
     if(!c)return 'O que você quer que eu anote, '+C.callMe+'?';
-    C.notes.push({t:c,d:today()});
+    C.notes.push({id:uid(),t:c,d:today()});
     return sy('Anotado, '+C.callMe+'.','Anotei aí, '+C.callMe+'!','Tá anotado, '+C.callMe+'!')+em('📝')+lol();
   }
-  if(/apaga|limpa|deleta|exclui|esquece/.test(n)){C.notes=[];return 'Anotações apagadas.'}
-  if(!C.notes.length)return 'Você ainda não tem anotações. Diga “anota aí...” para criar uma.';
-  return 'Suas anotações:'+em('📝')+'\n'+C.notes.slice(-15).map(function(x){return '• '+x.t+' ('+fd(x.d)+')'}).join('\n');
+  if(/apaga|limpa|deleta|exclui|esquece/.test(n)){
+    var qDel=nz(raw).replace(/\b(apaga|apagar|limpa|limpar|deleta|deletar|exclui|excluir|esquece|nota|notas|anotacao|anotacoes|lembrete|lembretes|a|o|as|os|de|da|do)\b/g,' ').replace(/\s+/g,' ').trim();
+    if(!qDel||/^(tudo|todas|todos)$/.test(qDel)){C.notes=[];return 'Todas as anotações foram apagadas.'}
+    var before=C.notes.length;
+    C.notes=C.notes.filter(function(x){return nz(x.t).indexOf(qDel)<0});
+    var removed=before-C.notes.length;
+    return removed?('Apaguei '+removed+' anotação(ões) com “'+qDel+'”.'):('Não achei anotação com “'+qDel+'”.');
+  }
+  var qFind=nz(raw).replace(/\b(minhas|ver|buscar|procurar|achar|nota|notas|anotacao|anotacoes|lembrete|lembretes|sobre|de|da|do|que|eu|anotei|pedi)\b/g,' ').replace(/\s+/g,' ').trim();
+  var list=C.notes;
+  if(qFind&&!/^(o|a|os|as)$/.test(qFind)){
+    var f=list.filter(function(x){return nz(x.t).indexOf(qFind)>-1});
+    if(f.length)list=f;
+  }
+  if(!list.length)return 'Você ainda não tem anotações. Diga “anota aí...” para criar uma.';
+  return 'Suas anotações:'+em('📝')+'\n'+list.slice(-15).map(function(x){return '• '+x.t+' ('+fd(x.d)+')'}).join('\n');
 }
+
+function reactionR(n){
+  var clean=n.replace(/[!?.]+$/g,'').trim();
+  var shortMap={
+    'top':pickVar([{id:'r1',txt:sy('Confirmado, '+C.callMe+'.','Brabo demais, '+C.callMe+'!','Topzera, '+C.callMe+'! Bora manter esse ritmo.')+em('🔥')},{id:'r2',txt:sy('Entendido.','Aí sim, '+C.callMe+'! Só marcha.','Show, '+C.callMe+'! Seguimos firmes.')+em('💪')}],'react'),
+    'show':pickVar([{id:'r3',txt:sy('Perfeito, '+C.callMe+'.','Show de bola, '+C.callMe+'!','Aí sim, '+C.callMe+'! Se precisar puxar algum número é só chamar.')+em('👌')}],'react'),
+    'brabo':pickVar([{id:'r4',txt:sy('Positivo, '+C.callMe+'.','Brabo é o giro do estoque, '+C.callMe+'!','É o trem, '+C.callMe+'! Bora pra cima.')+em('⚡')}],'react'),
+    'massa':pickVar([{id:'r5',txt:sy('Certo, '+C.callMe+'.','Massa demais, '+C.callMe+'!','Da hora, '+C.callMe+'! Qual a próxima?')+em('🔥')}],'react'),
+    'valeu':pickVar([{id:'r6',txt:sy('À disposição, '+C.callMe+'.','Tmj, '+C.callMe+'! Sempre que precisar.','Valeu, '+C.callMe+'! Tamo junto'+lol()+'.')+em('🤝')}],'react'),
+    'obrigado':pickVar([{id:'r7',txt:sy('Por nada, '+C.callMe+'.','Que isso, '+C.callMe+'! Tamo junto.','Imagina, '+C.callMe+'! Bora girar.')+em('✅')}],'react'),
+    'obrigada':pickVar([{id:'r8',txt:sy('Por nada, '+C.callMe+'.','Que isso, '+C.callMe+'! Tamo junto.','Imagina, '+C.callMe+'!')}],'react'),
+    'tmj':pickVar([{id:'r9',txt:sy('À disposição, '+C.callMe+'.','Sempre, '+C.callMe+'!','Tmj sempre, '+C.callMe+'!')}],'react'),
+    'bora':pickVar([{id:'r10',txt:sy('Iniciando consulta, '+C.callMe+'.','Bora, '+C.callMe+'! Quer ver o mês ou o estoque?','Bora que bora, '+C.callMe+'!'+lol())+em('🚀')}],'react')
+  };
+  return shortMap[clean]||null;
+}
+
 function answer(raw){
-  var n=nz(raw).trim(),p,k;
-  if(/^(anota|anote|lembra|lembre|guarda)\b/.test(n)||/anotac|lembrete|\bnotas?\b|anotei/.test(n))return noteR(raw,n);
-  if(/^(oi|ola|opa|e ai|fala|bom dia|boa tarde|boa noite)\b/.test(n))return greet();
+  var n=nz(raw).trim(),p,k,sim;
+  if(/^(anota|anote|lembra|lembre|guarda)\b/.test(n)||/anotac|lembrete|\bnotas?\b|anotei/.test(n)){
+    C.ctx.topic='notas';saveChat();return noteR(raw,n);
+  }
+  if(/^(oi|ola|opa|e ai|fala|bom dia|boa tarde|boa noite)\b/.test(n)){
+    var g=greet(true);saveChat();return g;
+  }
+  var react=reactionR(n);
+  if(react){saveChat();return react;}
+
+  sim=simR(raw,n);
+  if(sim){C.ctx.topic='simulacao';saveChat();return sim;}
+
   if(/ajuda|o que voce faz|comandos|\bajudar\b/.test(n))return HELP;
-  if(/compar|versus|\bvs\b|em relacao|melhor|pior|cresc|queda/.test(n))return cmpR();
-  if(/parad|estoque|encalh|quanto tempo|quantos dias/.test(n))return stockR(tokens(n));
+
   p=period(n);k=tokens(n);
-  if(/vend|compr|lucr|resum|quant|gast|invest|ganh|fatur|balanc/.test(n)&&(k.length||(p&&!p.cur)))return sumR(p,k);
-  if((p&&p.cur)||/mes|grafic|ritmo|andamento|resumo|balanc|lucro|vendas|como (to|tou|estou|ta|esta)/.test(n))return mesR();
-  return 'Não entendi muito bem, '+C.callMe+'.\n'+HELP;
+  var isFollow=/^(e |e o |e a |e os |e as |e desse|e desse mes|e do mes passado|e no estoque|e de lucro)/.test(n);
+  if(isFollow&&!p&&C.ctx.period)p=C.ctx.period;
+  if(isFollow&&!k.length&&C.ctx.kw&&C.ctx.kw.length)k=C.ctx.kw.slice();
+
+  if(/compar|versus|\bvs\b|em relacao|melhor|pior|cresc|queda/.test(n)){
+    C.ctx.topic='cmp';saveChat();return cmpR();
+  }
+  if(/maior lucro|mais deu lucro|mais lucrou|campe[ao] de lucro/.test(n)){
+    C.ctx.topic='maior_lucro';C.ctx.period=p;C.ctx.kw=k;saveChat();return bestSaleR(p,k);
+  }
+  if(/parad|estoque|encalh|quanto tempo|quantos dias|capital preso|retido/.test(n)){
+    C.ctx.topic='estoque';C.ctx.kw=k;saveChat();return stockR(k);
+  }
+  if(/media|giro|margem|tempo medio/.test(n)&&k.length){
+    var msInfo=modelStatsR(k);
+    if(msInfo){C.ctx.topic='modelo';C.ctx.kw=k;saveChat();return msInfo;}
+  }
+  if(/vend|compr|lucr|resum|quant|gast|invest|ganh|fatur|balanc/.test(n)&&(k.length||(p&&!p.cur))){
+    C.ctx.topic='resumo';C.ctx.period=p;C.ctx.kw=k;saveChat();return sumR(p,k);
+  }
+  if(isFollow&&C.ctx.topic==='estoque'){saveChat();return stockR(k);}
+  if(isFollow&&C.ctx.topic==='cmp'){saveChat();return cmpR();}
+  if(isFollow&&C.ctx.topic==='maior_lucro'){saveChat();return bestSaleR(p,k);}
+  if((p&&p.cur)||/mes|grafic|ritmo|andamento|resumo|balanc|lucro|vendas|como (to|tou|estou|ta|esta)/.test(n)){
+    C.ctx.topic='mes';C.ctx.period={a:ym()+'-01',b:ym()+'-31',l:'este mês',cur:1};saveChat();return mesR();
+  }
+  var fallback=pickVar([
+    {id:'f1',txt:'Não peguei bem essa, '+C.callMe+'.\n'+HELP},
+    {id:'f2',txt:'Ficou meio solto aqui pra mim, '+C.callMe+'. Tenta pedir o resumo do mês, item parado, maior lucro ou uma simulação.\n'+HELP}
+  ],'fallback');
+  return fallback;
 }
+
 function bub(m){
+  if(m.typing){
+    return '<div class="mb b typing" aria-label="Digitando"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div>';
+  }
   var v=m.k==='mes'?mviz(m.m):m.k==='cmp'?cviz():'';
   return '<div class="mb '+(m.r==='u'?'u':m.r==='s'?'s':'b')+(v?' w':'')+'">'+esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+v+'</div>';
 }
-function renderMsgs(){var el=$('c-msgs');el.innerHTML=C.hist.map(bub).join('');el.scrollTop=el.scrollHeight}
+function renderMsgs(){
+  var el=$('c-msgs');
+  var list=C.hist.slice();
+  if(isTyping)list.push({r:'b',t:'',typing:true});
+  el.innerHTML=list.map(bub).join('');
+  el.scrollTop=el.scrollHeight;
+}
 function upd(){setAv($('c-av'),C.photo,C.name);$('c-name').textContent=C.name;$('c-cnt').textContent='offline · salvo no aparelho'}
 function openChat(){
   $('chat').hidden=false;document.body.style.overflow='hidden';
-  if(!C.hist.length)C.hist.push({r:'b',t:greet()});
+  if(!C.hist.length)C.hist.push({r:'b',t:greet(false)});
   var u=unseen();
   if(u.length){C.hist.push({r:'b',t:sy('Avisos, '+C.callMe+':','Olha, tenho uns avisos pra você:','Ó, tem coisa pra ver:')+em('🔔')+'\n'+u.map(function(a){return '• '+a.t}).join('\n')});u.forEach(function(a){C.seen.push(a.k)})}
   saveChat();upd();renderMsgs();updBadge();
 }
 function closeChat(){$('chat').hidden=true;document.body.style.overflow='';close();updBadge()}
+function setTypingLock(v){
+  isTyping=v;
+  $('c-send').disabled=v;
+  $('c-in').disabled=v;
+  renderMsgs();
+}
 function sendMsg(){
+  if(isTyping)return;
   var inp=$('c-in'),t=inp.value.trim();if(!t)return;inp.value='';
   C.hist.push({r:'u',t:t});
+  saveChat();
+  setTypingLock(true);
   var a;try{a=answer(t)}catch(e){a='Tive um problema para responder essa. Tente de outro jeito.'}
-  C.hist.push(typeof a==='string'?{r:'b',t:a}:a);
-  saveChat();renderMsgs();updBadge();
+  if(typingTimer)clearTimeout(typingTimer);
+  typingTimer=setTimeout(function(){
+    typingTimer=null;
+    C.hist.push(typeof a==='string'?{r:'b',t:a}:a);
+    saveChat();
+    setTypingLock(false);
+    updBadge();
+    $('c-in').focus();
+  },1800);
 }
 function gearSheet(){
   var ph=C.photo;
@@ -607,7 +825,7 @@ function gearSheet(){
   $('g-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);ph=cv.toDataURL('image/jpeg',0.82);setAv($('g-av'),ph,$('g-name').value)};im.src=r.result};r.readAsDataURL(f)};
   $('g-rm').onclick=function(){ph='';setAv($('g-av'),'',$('g-name').value)};
   $('g-save').onclick=function(){C.name=$('g-name').value.trim()||'Jarvis';C.callMe=$('g-me').value.trim()||'chefe';C.style=$('g-st').value;C.emoji=+$('g-em').value;C.laugh=$('g-lo').value==='1';C.photo=ph;saveChat();close();upd()};
-  $('g-clr').onclick=function(){C.hist=[{r:'b',t:greet()}];saveChat();close();renderMsgs()};
+  $('g-clr').onclick=function(){if(typingTimer){clearTimeout(typingTimer);typingTimer=null}isTyping=false;C.hist=[{r:'b',t:greet(false)}];C.ctx={topic:null,period:null,kw:[],lastGreetAt:0,lastSaid:[]};saveChat();close();renderMsgs();setTypingLock(false)};
 }
 $('c-send').addEventListener('click',sendMsg);
 $('c-in').addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg()});
