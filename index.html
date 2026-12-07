@@ -59,8 +59,8 @@ svg{width:100%;height:auto;display:block}svg text{font-family:inherit;font-varia
 footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:40px}
 footer button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:6px}
 .fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));right:max(20px,calc(50% - 240px));z-index:10;background:var(--g);color:#000;border:0;border-radius:999px;padding:16px 24px;font:inherit;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,230,118,.25);cursor:pointer}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.ov.on{display:flex}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;pointer-events:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex;pointer-events:auto}
 .sheet{background:var(--s1);border:1px solid var(--line2);border-radius:24px 24px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px 20px calc(84px + env(safe-area-inset-bottom,0px))}
 .sheet h3{margin:0 0 18px;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:16px;margin-bottom:10px;font:inherit;cursor:pointer}
@@ -104,8 +104,8 @@ textarea{min-height:140px;font-size:12px;font-family:ui-monospace,Menlo,monospac
 /* CHAT:INÍCIO */
 .chatbtn{display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--gd);color:var(--g);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .chatbtn svg,.cb svg,.csend svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);font-family:"Plus Jakarta Sans","Google Sans",Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.01em}
-.chat[hidden]{display:none}
+.chat{position:fixed;pointer-events:auto;visibility:visible;top:0;left:0;right:0;height:100dvh;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);font-family:"Plus Jakarta Sans","Google Sans",Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.01em}
+.chat[hidden]{display:none;pointer-events:none;visibility:hidden}
 .ct{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);max-width:520px;width:100%;margin:0 auto}
 .cb{background:none;border:0;color:var(--text);padding:8px;cursor:pointer;display:grid;place-items:center}
 .cid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
@@ -309,13 +309,18 @@ function renderManage(){
   return h+rows(its);
 }
 function render(){
-  var home=tab==='inicio';
-  $('app').innerHTML=home?renderHome():renderManage();
-  $('foot').style.display=home?'flex':'none';
-  $('fab').style.display=home?'block':'none';
-  $('clearBtn').style.display=S.demo?'inline':'none';
-  document.body.className=tab;updBadge();
-  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.v===tab)});
+  try{
+    var home=tab==='inicio';
+    if($('app'))$('app').innerHTML=home?renderHome():renderManage();
+    if($('foot'))$('foot').style.display=home?'flex':'none';
+    if($('fab'))$('fab').style.display=home?'block':'none';
+    if($('clearBtn'))$('clearBtn').style.display=S.demo?'inline':'none';
+    document.body.className=tab;
+    if(typeof updBadge==='function')updBadge();
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.v===tab)});
+  }catch(err){
+    if($('app'))$('app').innerHTML='<div class="empty">Erro ao renderizar. Toque em “Exportar backup” ou “Limpar dados de teste”.</div>';
+  }
 }
 function itemSheet(id){
   var i=find(id);if(!i)return;var v=i.type==='venda',r=[['Data',fd(i.date)]];
