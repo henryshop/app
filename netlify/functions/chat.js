@@ -38,7 +38,7 @@ exports.handler = async function (event) {
     'Chame o usuário de "' + callMe + '" (é assim que ele quer ser chamado). ' +
     'Personalidade: ' + persona + '\n\nCONTEXTO ATUAL DO APLICATIVO:\n' + clip(body.context, 6000);
 
-  var model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  var model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   try {
     var r = await fetch(url, {
