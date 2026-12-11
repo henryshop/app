@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a100c">
+<title>Painel Mestre — Gestão de Vendas</title>
+<style>
+  :root{
+    --bg:#0a100c; --bg2:#0e1711; --card:#142019; --card2:#18261d;
+    --line:#24382b; --txt:#eef7f0; --mut:#9db8a6; --mut2:#7d9787;
+    --green:#22c55e; --green2:#4ade80; --red:#f87171; --red-bg:#2a1414;
+    --amber:#fbbf24; --amber-bg:#2a2110; --purple:#c084fc; --purple-bg:#221331;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 50% -120px,#16301f 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:22px;margin:6px 0 2px}
+  .sub{color:var(--mut);font-size:13.5px;line-height:1.45;margin:0 0 14px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .top-actions{display:flex;gap:8px;flex:none;padding-top:4px}
+  .iconbtn{appearance:none;border:1px solid var(--line);background:#1d2f24;color:var(--txt);border-radius:11px;padding:9px 11px;font-size:14px;font-weight:800;cursor:pointer}
+  .iconbtn[disabled]{opacity:.45;cursor:not-allowed}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card p.hint{color:var(--mut);font-size:13px;line-height:1.45;margin:0 0 12px}
+  .login-card{margin-top:34px}
+  .logo{font-size:46px;text-align:center}
+  .login-title{text-align:center;font-size:24px;font-weight:800;margin:8px 0 2px}
+  .login-sub{text-align:center;color:var(--mut);font-size:13.5px;line-height:1.45;margin:0 0 10px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px;font-weight:600}
+  input[type=text],input[type=tel],input[type=number],input[type=email],input[type=password]{width:100%;padding:13px 14px;border-radius:12px;font-size:16px;background:#0b140e;border:1px solid var(--line);color:var(--txt);outline:none}
+  input:focus{border-color:var(--green)}
+  .btn{appearance:none;border:0;cursor:pointer;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:800;width:100%;background:var(--green);color:#04150a;transition:.15s}
+  .btn:active{transform:scale(.985)}
+  .btn.sec{background:#1d2f24;color:var(--txt);border:1px solid var(--line)}
+  .btn.danger{background:#3a1a1a;color:var(--red);border:1px solid #5b2626}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .erro{display:none;background:var(--red-bg);border:1px solid #5b2626;color:#fecaca;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-top:12px}
+  .erro.on{display:block}
+  .aviso{display:none;background:var(--amber-bg);border:1px solid #57451a;color:#fde68a;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-bottom:12px}
+  .aviso.on{display:block}
+  .loading{display:none;text-align:center;color:var(--mut);font-size:14px;padding:18px 10px}
+  .loading.on{display:block}
+  .subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border:1px solid var(--line);padding:6px;border-radius:16px;margin-bottom:14px;position:sticky;top:10px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .subtabs button{appearance:none;border:0;cursor:pointer;border-radius:11px;padding:12px 8px;font-size:15px;font-weight:700;background:transparent;color:var(--mut);transition:.15s}
+  .subtabs button.on{background:#1d2f24;color:var(--txt);border:1px solid var(--line)}
+  .mtab{display:none}.mtab.on{display:block}
+  .bigstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .bigstat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:22px 10px;text-align:center}
+  .bigstat .n{font-size:46px;font-weight:800;line-height:1}
+  .bigstat .l{color:var(--mut);font-size:13.5px;margin-top:7px;font-weight:600}
+  .bigstat.ativos .n{color:var(--green2)}
+  .bigstat.vencidos .n{color:var(--purple)}
+  .btn.gerar{padding:17px 16px;font-size:16.5px;border-radius:15px}
+  .expiring{margin-top:14px}.expiring h3{font-size:14px;margin:0 0 8px;color:var(--amber)}
+  .expiring .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:14px;width:100%;color:var(--txt);text-align:left}
+  .expiring .row:active{border-color:var(--amber)}
+  .expiring .dias{color:var(--amber);font-weight:800;flex:none}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr) 84px;gap:7px;align-items:stretch}
+  .chip{appearance:none;cursor:pointer;border-radius:11px;padding:11px 4px;background:#0b140e;border:1px solid var(--line);color:var(--mut);font-size:14px;font-weight:800;transition:.15s}
+  .chip.on{background:var(--green);border-color:var(--green);color:#04150a}
+  .chips input[type=number]{padding:11px 8px;text-align:center;font-weight:800}
+  .validade-nota{color:var(--mut2);font-size:12.5px;margin-top:7px;line-height:1.45}
+  .gerado{display:none;margin-top:14px;border:1px dashed var(--green);background:#0d2013;border-radius:14px;padding:14px;text-align:center}
+  .gerado.on{display:block}
+  .gerado .rot{color:var(--mut);font-size:12.5px;margin-bottom:4px}
+  .gerado .cod{font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--green2);word-break:break-all}
+  .gerado .btn{margin-top:10px}
+  .gerado .acoes2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .gerado .acoes2 .btn{margin-top:0}
+  .backbtn{margin-bottom:12px}
+  .modebtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 4px}
+  .modebtn{appearance:none;cursor:pointer;border-radius:13px;padding:14px 8px;background:#0b140e;border:1px solid var(--line);color:var(--mut);font-size:15px;font-weight:800;transition:.15s}
+  .modebtn small{display:block;font-size:11.5px;font-weight:600;margin-top:3px;color:var(--mut2)}
+  .modebtn.on{background:var(--green);border-color:var(--green);color:#04150a}
+  .modebtn.on small{color:#0a3d1c}
+  .msgpronta{display:none;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b140e;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:13.8px;line-height:1.55;margin-top:12px}
+  .msgpronta.on{display:block}
+  .msgpronta .rot2{color:var(--mut);font-size:12.5px;margin-bottom:8px;white-space:normal}
+  .buyer{cursor:pointer}.buyer:active{border-color:var(--green)}
+  .buyer .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .buyer .nome{font-size:16.5px;font-weight:800;overflow-wrap:anywhere}
+  .buyer .whats{color:var(--mut);font-size:13px;margin-top:1px;overflow-wrap:anywhere}
+  .tag{flex:none;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid}
+  .tag.ativo{background:#0d2b18;color:var(--green2);border-color:#1f5c36}
+  .tag.aguardando{background:var(--amber-bg);color:var(--amber);border-color:#57451a}
+  .tag.desativado{background:var(--red-bg);color:var(--red);border-color:#5b2626}
+  .tag.vencido{background:var(--purple-bg);color:var(--purple);border-color:#4c2a6e}
+  .buyer .cod{font-size:20px;font-weight:800;letter-spacing:.07em;margin:12px 0 2px;background:#0b140e;border:1px solid var(--line);border-radius:11px;padding:10px 12px;text-align:center}
+  .meta{color:var(--mut);font-size:12.8px;line-height:1.65;margin-top:9px;overflow-wrap:anywhere}
+  .meta b{color:var(--txt);font-weight:600}
+  .meta .alerta{color:var(--amber);font-weight:700}
+  .meta .venc{color:var(--purple);font-weight:700}
+  .ver-detalhes{color:var(--green2);font-size:12.5px;font-weight:700;margin-top:10px}
+  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+  .acoes .btn{padding:11px 8px;font-size:14px}
+  .vazio{color:var(--mut);text-align:center;padding:28px 12px;font-size:14.5px;line-height:1.55}
+  .vazio .big{font-size:42px;display:block;margin-bottom:8px}
+  .nota{color:var(--mut2);font-size:12.5px;line-height:1.55;margin-top:16px}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(3,8,5,.78);z-index:40;padding:18px 14px;overflow-y:auto}
+  .modal-bg.on{display:block}
+  .modal{max-width:520px;margin:24px auto;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .modal .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .modal h2{font-size:19px;margin:0;overflow-wrap:anywhere}
+  .fechar{appearance:none;border:1px solid var(--line);background:#0b140e;color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;flex:none}
+  .detalhe-linhas{margin:14px 0}
+  .detalhe-linhas .linha{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #1c2c21;font-size:13.8px}
+  .detalhe-linhas .linha:last-child{border-bottom:0}
+  .detalhe-linhas .k{color:var(--mut)}
+  .detalhe-linhas .v{font-weight:700;text-align:right;overflow-wrap:anywhere}
+  .modal .cod{font-size:22px;font-weight:800;letter-spacing:.07em;margin:12px 0 2px;background:#0b140e;border:1px solid var(--line);border-radius:11px;padding:11px 12px;text-align:center}
+  .modal h3{font-size:15px;margin:18px 0 4px}
+  .danger-zone{margin-top:22px;border-top:1px solid #5b2626;padding-top:16px}
+  .danger-zone .dz-titulo{color:var(--red);font-size:12.5px;font-weight:800;letter-spacing:.04em;margin-bottom:9px}
+  .danger-zone .dz-hint{color:var(--mut);font-size:12.5px;line-height:1.45;margin:8px 0 0}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#e8f7ec;color:#07240f;font-weight:700;font-size:14px;padding:12px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:.25s;z-index:60;max-width:92vw;text-align:center}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <!-- LOGIN -->
+  <section id="login-view">
+    <div class="card login-card">
+      <div class="logo">👑</div>
+      <div class="login-title">Painel Mestre</div>
+      <p class="login-sub">Gestão de Vendas<br>Área exclusiva do dono do app.</p>
+      <div class="aviso" id="config-aviso">⚙️ Configuração pendente: o e-mail do mestre ainda não foi definido neste arquivo.</div>
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" autocomplete="username" placeholder="seu@email.com">
+      <label for="login-senha">Senha</label>
+      <input type="password" id="login-senha" autocomplete="current-password" placeholder="Sua senha">
+      <div style="height:14px"></div>
+      <button class="btn" id="login-btn">Entrar no painel</button>
+      <div class="erro" id="login-erro"></div>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="panel-view" hidden>
+    <div class="topbar">
+      <div>
+        <h1>👑 Painel Mestre</h1>
+        <p class="sub">Gestão de Vendas · licenças dos compradores</p>
+      </div>
+      <div class="top-actions">
+        <button class="iconbtn" id="refresh-btn" title="Recarregar lista" aria-label="Recarregar lista">↻</button>
+        <button class="iconbtn" id="logout-btn">Sair</button>
+      </div>
+    </div>
+
+    <div class="aviso" id="panel-aviso"></div>
+    <div class="loading" id="panel-loading">⏳ Carregando licenças…</div>
+
+    <div class="subtabs" role="tablist">
+      <button id="mtab-btn-geral" class="on">🏠 Geral</button>
+      <button id="mtab-btn-usuarios">👥 Usuários</button>
+    </div>
+
+    <div id="mtab-geral" class="mtab on">
+      <div class="bigstats">
+        <div class="bigstat ativos"><div class="n" id="st-ativos">–</div><div class="l">✅ logins ativos</div></div>
+        <div class="bigstat vencidos"><div class="n" id="st-vencidos">–</div><div class="l">⏰ logins vencidos</div></div>
+      </div>
+      <button class="btn gerar" id="open-create-btn">➕ Gerar novo usuário</button>
+      <div class="expiring" id="expiring-box" style="display:none">
+        <h3>⚠️ Vencendo em breve</h3>
+        <div id="expiring-list"></div>
+      </div>
+    </div>
+
+    <div id="mtab-create" class="mtab">
+      <button class="btn sec backbtn" id="create-back-btn">← Voltar</button>
+      <div class="card">
+        <h2 id="create-title">➕ Gerar novo usuário</h2>
+        <p class="hint" id="create-hint">Vendeu? Cadastra a pessoa, escolhe a validade, gera o código e manda pra ela. A validade começa a contar quando ela ativar — e quando vencer, desativa sozinho.</p>
+        <div class="modebtns">
+          <button type="button" class="modebtn" id="create-mode-teste">🧪 Criar teste<small>só escolher a validade</small></button>
+          <button type="button" class="modebtn on" id="create-mode-usuario">👤 Criar usuário<small>nome + WhatsApp</small></button>
+        </div>
+        <label for="f-nome" id="f-nome-label">Nome do comprador</label>
+        <input type="text" id="f-nome" placeholder="Ex.: Carlos Mendes" autocomplete="off">
+        <div id="f-whats-wrap">
+          <label for="f-whats">WhatsApp do comprador</label>
+          <input type="tel" id="f-whats" placeholder="Ex.: (92) 99999-0000" autocomplete="off">
+        </div>
+        <label>Validade do login</label>
+        <div class="chips" id="create-chips"></div>
+        <div class="validade-nota" id="create-validade-nota"></div>
+        <div style="height:14px"></div>
+        <button class="btn" id="generate-btn">Gerar código de ativação</button>
+        <div class="erro" id="create-erro"></div>
+        <div class="gerado" id="gerado">
+          <div class="rot">Código gerado — manda esse pra pessoa 👇</div>
+          <div class="cod" id="gerado-cod">XXXX-XXXX</div>
+          <button class="btn sec" id="copy-generated-btn">📋 Copiar código</button>
+          <div class="msgpronta" id="gerado-msg-wrap">
+            <div class="rot2">💬 Mensagem pronta pra mandar pro cliente:</div>
+            <div id="gerado-msg"></div>
+          </div>
+          <button class="btn" id="copy-message-btn" style="display:none">💬 Copiar mensagem completa</button>
+          <div class="acoes2">
+            <button class="btn sec" id="generated-users-btn">👥 Ver usuários</button>
+            <button class="btn sec" id="generated-home-btn">🏠 Voltar à Geral</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mtab-usuarios" class="mtab">
+      <div id="lista"></div>
+      <p class="nota">ℹ️ As licenças ficam no servidor (Firestore). Desativar ou deixar vencer aqui trava o app da pessoa na próxima abertura dela.</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="detail-modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* PAINEL LOGIC START */
+var PainelLicencas = (function(){
+  'use strict';
+
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyBX4R6C1TMtWxoy4POl9Mo1BjdP_LyGjA8',
+    authDomain: 'gestao-de-vendas-2ed31.firebaseapp.com',
+    projectId: 'gestao-de-vendas-2ed31',
+    storageBucket: 'gestao-de-vendas-2ed31.firebasestorage.app',
+    messagingSenderId: '434983076316',
+    appId: '1:434983076316:web:8a893f4fb45a36e83b0f19'
+  };
+  // Substituir pelo e-mail exato do login do dono antes de usar.
+  var MASTER_EMAIL = 'henryfigueira539@gmail.com';
+  var SESSION_KEY = 'painel-licencas:v1';
+  var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var DAY = 24 * 60 * 60 * 1000;
+  var DOCS_URL = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_CONFIG.projectId +
+    '/databases/(default)/documents';
+
+  var session = null;
+  var licenses = [];
+  var masterTab = 'geral';
+  var createDays = 30;
+  var createMode = 'usuario';
+  var lastGeneratedMessage = '';
+  var renewDays = 30;
+  var detailCode = null;
+  var busy = false;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function clampDays(days){
+    var n = Math.round(Number(days));
+    if (!isFinite(n)) return 30;
+    if (n < 1) return 1;
+    if (n > 30) return 30;
+    return n;
+  }
+  function normalizeCode(raw){
+    var s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    return s.length === 8 ? s : null;
+  }
+  function formatCode(code){
+    var s = normalizeCode(code);
+    return s ? s.slice(0, 4) + '-' + s.slice(4) : String(code || '');
+  }
+  function randomIndex(max, rand){
+    if (rand) return Math.floor(rand() * max);
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues){
+      var b = new Uint8Array(1);
+      crypto.getRandomValues(b);
+      return b[0] % max; // 256 é múltiplo de 32: sem viés
+    }
+    return Math.floor(Math.random() * max);
+  }
+  function generateCode(rand){
+    var s = '';
+    for (var i = 0; i < 8; i++) s += ALPHABET[randomIndex(ALPHABET.length, rand)];
+    return s;
+  }
+  function calendarDaysBetween(fromTs, toTs){
+    var a = new Date(fromTs), b = new Date(toTs);
+    var da = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+    var db = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+    return Math.round((db - da) / DAY);
+  }
+  function statusOf(lic, now){
+    if (lic.desativado) return 'disabled';
+    if (!lic.ativadoEm) return 'waiting';
+    if (lic.venceEm && now >= lic.venceEm) return 'expired';
+    return 'active';
+  }
+  function daysRemaining(lic, now){
+    if (!lic.ativadoEm || !lic.venceEm) return null;
+    return calendarDaysBetween(now, lic.venceEm);
+  }
+  function stats(list, now){
+    var s = { total:list.length, active:0, expired:0, waiting:0, disabled:0, expiringSoon:0 };
+    list.forEach(function(lic){
+      var st = statusOf(lic, now);
+      if (st === 'active'){
+        s.active++;
+        var left = daysRemaining(lic, now);
+        if (left !== null && left <= 3) s.expiringSoon++;
+      } else if (st === 'expired') s.expired++;
+      else if (st === 'waiting') s.waiting++;
+      else s.disabled++;
+    });
+    return s;
+  }
+  function expiringSoonList(list, now){
+    return list.filter(function(lic){
+      if (statusOf(lic, now) !== 'active') return false;
+      var left = daysRemaining(lic, now);
+      return left !== null && left <= 3;
+    }).sort(function(a, b){ return a.venceEm - b.venceEm; });
+  }
+
+  // ---------- Conversão Firestore REST ----------
+  function encodeValue(v){
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && Math.abs(v) < 1e15){
+      // timestamps são tratados separadamente; aqui só inteiros pequenos (dias)
+      return { integerValue: String(v) };
+    }
+    return { stringValue: String(v) };
+  }
+  function encodeFields(obj){
+    var fields = {};
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      if ((/Em$/.test(k) || k === 'ultimoAcesso') && typeof v === 'number'){
+        fields[k] = { timestampValue: new Date(v).toISOString() };
+      } else {
+        fields[k] = encodeValue(v);
+      }
+    });
+    return fields;
+  }
+  function decodeValue(v){
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return !!v.booleanValue;
+    if ('integerValue' in v) return parseInt(v.integerValue, 10);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('timestampValue' in v){
+      var t = Date.parse(v.timestampValue);
+      return isNaN(t) ? null : t;
+    }
+    if ('nullValue' in v) return null;
+    return null;
+  }
+  function decodeDoc(doc){
+    var name = String((doc && doc.name) || '');
+    var code = name.split('/').pop() || '';
+    var f = (doc && doc.fields) || {};
+    function get(k){ return k in f ? decodeValue(f[k]) : null; }
+    return {
+      codigo: code,
+      nome: get('nome') || '',
+      whatsapp: get('whatsapp') || '',
+      dias: clampDays(get('dias') == null ? 30 : get('dias')),
+      criadoEm: get('criadoEm'),
+      ativadoEm: get('ativadoEm'),
+      venceEm: get('venceEm'),
+      desativado: !!get('desativado'),
+      aparelho: get('aparelho'),
+      ultimoAcesso: get('ultimoAcesso'),
+      updateTime: (doc && doc.updateTime) || null
+    };
+  }
+
+  // ---------- Sessão / Auth REST ----------
+  function saveSession(){
+    try{
+      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+    }catch(e){}
+  }
+  function loadSession(){
+    try{
+      var raw = localStorage.getItem(SESSION_KEY);
+      session = raw ? JSON.parse(raw) : null;
+    }catch(e){ session = null; }
+    if (session && String(session.email || '').toLowerCase() !== MASTER_EMAIL.toLowerCase()){
+      session = null;
+      saveSession();
+    }
+    return session;
+  }
+  function authErrorMessage(data, fallback){
+    var msg = data && data.error && data.error.message ? String(data.error.message) : '';
+    if (/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS/.test(msg)){
+      return 'E-mail ou senha incorretos.';
+    }
+    if (/USER_DISABLED/.test(msg)) return 'Este usuário foi desativado.';
+    if (/TOO_MANY_ATTEMPTS/.test(msg)) return 'Muitas tentativas. Espera um pouco e tenta de novo.';
+    if (/INVALID_EMAIL/.test(msg)) return 'E-mail inválido.';
+    return fallback || 'Não foi possível entrar. Confere a internet e tenta de novo.';
+  }
+  function signIn(email, password, fetchImpl){
+    var f = fetchImpl || fetch;
+    return f('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' +
+      encodeURIComponent(FIREBASE_CONFIG.apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if (!res.ok) throw new Error(authErrorMessage(data));
+        var loggedEmail = String(data.email || email || '');
+        if (loggedEmail.toLowerCase() !== MASTER_EMAIL.toLowerCase()){
+          session = null;
+          saveSession();
+          throw new Error('Acesso negado: este painel é só do dono do app.');
+        }
+        session = {
+          email: loggedEmail,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (parseInt(data.expiresIn, 10) || 3600) * 1000
+        };
+        saveSession();
+        return session;
+      });
+    });
+  }
+  function refreshSession(fetchImpl){
+    var f = fetchImpl || fetch;
+    if (!session || !session.refreshToken) return Promise.reject(new Error('Sessão expirada. Entra de novo.'));
+    var body = 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(session.refreshToken);
+    return f('https://securetoken.googleapis.com/v1/token?key=' +
+      encodeURIComponent(FIREBASE_CONFIG.apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if (!res.ok || !data.id_token){
+          session = null;
+          saveSession();
+          throw new Error('Sessão expirada. Entra de novo.');
+        }
+        session.idToken = data.id_token;
+        if (data.refresh_token) session.refreshToken = data.refresh_token;
+        session.expiresAt = Date.now() + (parseInt(data.expires_in, 10) || 3600) * 1000;
+        saveSession();
+        return session;
+      });
+    });
+  }
+  function ensureAuth(fetchImpl){
+    if (!session) return Promise.reject(new Error('Sessão expirada. Entra de novo.'));
+    if (session.expiresAt && session.expiresAt > Date.now() + 60000) return Promise.resolve(session);
+    return refreshSession(fetchImpl);
+  }
+  function firestoreError(res, data){
+    var msg = data && data.error && data.error.message ? String(data.error.message) : '';
+    if (res.status === 401 || res.status === 403){
+      return new Error('Sem permissão no servidor. Confere se as regras de segurança foram publicadas e se o e-mail do mestre está certo nelas.');
+    }
+    if (res.status === 404) return new Error('Licença não encontrada no servidor.');
+    if (res.status === 409) return new Error('Esse código já existe. Tenta gerar de novo.');
+    return new Error(msg || ('Erro do servidor (' + res.status + '). Tenta de novo.'));
+  }
+  function authFetch(url, options, fetchImpl, retried){
+    var f = fetchImpl || fetch;
+    return ensureAuth(fetchImpl).then(function(){
+      var opts = options || {};
+      opts.headers = opts.headers || {};
+      opts.headers.Authorization = 'Bearer ' + session.idToken;
+      if (opts.body && !opts.headers['Content-Type']) opts.headers['Content-Type'] = 'application/json';
+      return f(url, opts);
+    }).then(function(res){
+      if (res.status === 401 && !retried){
+        return refreshSession(fetchImpl).then(function(){
+          return authFetch(url, options, fetchImpl, true);
+        });
+      }
+      return res;
+    });
+  }
+  function readJson(res){
+    return res.json().catch(function(){ return {}; });
+  }
+
+  // ---------- Operações de licenças ----------
+  function listLicenses(fetchImpl){
+    var all = [];
+    function page(pageToken){
+      var url = DOCS_URL + '/licencas?pageSize=1000' +
+        (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+      return authFetch(url, { method: 'GET' }, fetchImpl).then(function(res){
+        return readJson(res).then(function(data){
+          if (!res.ok) throw firestoreError(res, data);
+          (data.documents || []).forEach(function(doc){ all.push(decodeDoc(doc)); });
+          if (data.nextPageToken) return page(data.nextPageToken);
+          all.sort(function(a, b){
+            return (b.criadoEm || 0) - (a.criadoEm || 0) || String(a.codigo).localeCompare(String(b.codigo));
+          });
+          licenses = all;
+          return all;
+        });
+      });
+    }
+    return page(null);
+  }
+  function getLicense(code, fetchImpl){
+    return authFetch(DOCS_URL + '/licencas/' + encodeURIComponent(code), { method: 'GET' }, fetchImpl)
+      .then(function(res){
+        if (res.status === 404) return null;
+        return readJson(res).then(function(data){
+          if (!res.ok) throw firestoreError(res, data);
+          return decodeDoc(data);
+        });
+      });
+  }
+  function formatWhatsAppNumber(raw){
+    var original = String(raw || '').trim();
+    var d = original.replace(/\D/g, '');
+    if ((d.length === 12 || d.length === 13) && d.slice(0, 2) === '55') d = d.slice(2);
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return original;
+  }
+  function validateCreateInput(mode, nome, whatsapp){
+    nome = String(nome || '').trim();
+    whatsapp = String(whatsapp || '').trim();
+    if (mode === 'teste') return '';
+    if (!nome) return 'Coloca o nome do comprador.';
+    if (!whatsapp) return 'Coloca o WhatsApp do comprador.';
+    if (whatsapp.replace(/\D/g, '').length < 10) return 'Confere o WhatsApp: parece faltar número (DDD + número).';
+    return '';
+  }
+  function buildClientMessage(lic, now){
+    var nome = String((lic && lic.nome) || '').trim() || 'cliente';
+    var whats = formatWhatsAppNumber(lic && lic.whatsapp);
+    var dias = clampDays(lic && lic.dias);
+    var baseTs = (lic && lic.criadoEm) || now || Date.now();
+    var data = fmtDate(baseTs);
+    // A validade conta da ativação; o vencimento mostrado é a previsão
+    // ativando hoje (criação + dias), sem prometer data fixa pra quem
+    // ativar depois.
+    var vencimento = fmtDate(baseTs + dias * DAY);
+    return 'Olá, ' + nome + '! Seu acesso ao Gestão de Vendas foi criado ✅\n\n' +
+      '🔑 Código de ativação:\n' +
+      '```' + formatCode(lic && lic.codigo) + '```\n' +
+      '👤 Nome: ' + nome + '\n' +
+      '📱 WhatsApp: ' + whats + '\n' +
+      '⏳ Validade: ' + diasTxt(dias) + ' (começa a contar quando você ativar)\n' +
+      '📅 Data: ' + data + '\n' +
+      '📆 Vencimento: ' + vencimento + ' (ativando hoje)\n\n' +
+      'Abre o app aqui: https://henryshop.github.io/app/\n' +
+      'Digita o código na tela de ativação e pronto! Qualquer dúvida, me chama por aqui.';
+  }
+  function createLicense(input, fetchImpl, rand, now){
+    var mode = input && input.mode === 'teste' ? 'teste' : (input && input.mode === 'usuario' ? 'usuario' : null);
+    var nome = String((input && input.nome) || '').trim();
+    var whatsapp = String((input && input.whatsapp) || '').trim();
+    var dias = clampDays(input && input.dias);
+    var createdAt = typeof now === 'number' ? now : Date.now();
+    if (mode === 'teste'){ if (!nome) nome = 'Teste'; whatsapp = ''; }
+    var validationError = validateCreateInput(mode || 'usuario', nome, whatsapp);
+    if (mode && validationError) return Promise.reject(new Error(validationError));
+    if (!nome) return Promise.reject(new Error('Coloca o nome do comprador.'));
+
+    function attempt(left){
+      if (left <= 0) return Promise.reject(new Error('Não foi possível gerar um código único. Tenta de novo.'));
+      var code = generateCode(rand);
+      return getLicense(code, fetchImpl).then(function(existing){
+        if (existing) return attempt(left - 1);
+        var fields = {
+          nome: nome,
+          whatsapp: whatsapp,
+          dias: dias,
+          criadoEm: createdAt,
+          ativadoEm: null,
+          venceEm: null,
+          desativado: false,
+          aparelho: null,
+          ultimoAcesso: null
+        };
+        var url = DOCS_URL + '/licencas?documentId=' + encodeURIComponent(code);
+        return authFetch(url, {
+          method: 'POST',
+          body: JSON.stringify({ fields: encodeFields(fields) })
+        }, fetchImpl).then(function(res){
+          return readJson(res).then(function(data){
+            if (res.status === 409) return attempt(left - 1);
+            if (!res.ok) throw firestoreError(res, data);
+            return decodeDoc(data);
+          });
+        });
+      });
+    }
+    return attempt(20);
+  }
+  function patchLicense(code, fields, fetchImpl){
+    var mask = Object.keys(fields).map(function(k){
+      return 'updateMask.fieldPaths=' + encodeURIComponent(k);
+    }).join('&');
+    var url = DOCS_URL + '/licencas/' + encodeURIComponent(code) + '?' + mask;
+    return authFetch(url, {
+      method: 'PATCH',
+      body: JSON.stringify({ fields: encodeFields(fields) })
+    }, fetchImpl).then(function(res){
+      return readJson(res).then(function(data){
+        if (!res.ok) throw firestoreError(res, data);
+        return decodeDoc(data);
+      });
+    });
+  }
+  function renewPatch(lic, days, now){
+    var d = clampDays(days);
+    var st = statusOf(lic, now);
+    if (st === 'active'){
+      return { venceEm: lic.venceEm + d * DAY, desativado: false };
+    }
+    if (st === 'waiting'){
+      return { dias: Math.min(30, clampDays(lic.dias) + d), desativado: false };
+    }
+    // vencido ou desativado: reativa a partir de hoje
+    if (lic.ativadoEm){
+      return { dias: d, venceEm: now + d * DAY, desativado: false };
+    }
+    return { dias: d, desativado: false };
+  }
+  function renewLicense(lic, days, fetchImpl, now){
+    return patchLicense(lic.codigo, renewPatch(lic, days, typeof now === 'number' ? now : Date.now()), fetchImpl);
+  }
+  function setDisabled(lic, disabled, fetchImpl){
+    return patchLicense(lic.codigo, { desativado: !!disabled }, fetchImpl);
+  }
+  function resetDevicePatch(lic, now){
+    var remaining = lic.venceEm ? Math.ceil((lic.venceEm - now) / DAY) : lic.dias;
+    return {
+      dias: clampDays(remaining),
+      ativadoEm: null,
+      venceEm: null,
+      aparelho: null,
+      ultimoAcesso: null,
+      desativado: false
+    };
+  }
+  function resetDevice(lic, fetchImpl, now){
+    return patchLicense(lic.codigo, resetDevicePatch(lic, typeof now === 'number' ? now : Date.now()), fetchImpl);
+  }
+  function deleteLicense(code, fetchImpl){
+    return authFetch(DOCS_URL + '/licencas/' + encodeURIComponent(code), {
+      method: 'DELETE'
+    }, fetchImpl).then(function(res){
+      return readJson(res).then(function(data){
+        if (!res.ok) throw firestoreError(res, data);
+        return true;
+      });
+    });
+  }
+
+  // ---------- UI ----------
+  function fmtDate(ts){
+    if (!ts) return '—';
+    var d = new Date(ts);
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function fmtDateTime(ts){
+    if (!ts) return '—';
+    var d = new Date(ts);
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return fmtDate(ts) + ' às ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function diasTxt(n){ return n === 1 ? '1 dia' : n + ' dias'; }
+  function faltamTxt(left){
+    if (left === null) return '';
+    if (left < 0) return 'venceu há ' + diasTxt(-left);
+    if (left === 0) return 'vence hoje';
+    if (left === 1) return 'falta 1 dia';
+    return 'faltam ' + left + ' dias';
+  }
+  function statusTag(status){
+    if (status === 'active') return '<span class="tag ativo">✅ Ativo</span>';
+    if (status === 'waiting') return '<span class="tag aguardando">⏳ Aguardando ativação</span>';
+    if (status === 'expired') return '<span class="tag vencido">⏰ Vencido</span>';
+    return '<span class="tag desativado">⛔ Desativado</span>';
+  }
+  function validadeLinha(lic, now){
+    var st = statusOf(lic, now);
+    if (st === 'waiting'){
+      return 'Validade de <b>' + diasTxt(clampDays(lic.dias)) + '</b> após ativar';
+    }
+    var left = daysRemaining(lic, now);
+    var alerta = st === 'active' && left !== null && left <= 3
+      ? ' <span class="alerta">⚠️ ' + faltamTxt(left) + '</span>'
+      : ' · ' + faltamTxt(left);
+    if (st === 'expired') alerta = ' · <span class="venc">' + faltamTxt(left) + '</span>';
+    return 'Vence em <b>' + fmtDate(lic.venceEm) + '</b>' + alerta;
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2600);
+  }
+  function showError(id, msg){
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'erro' + (msg ? ' on' : '');
+  }
+  function showPanelWarning(msg){
+    var el = $('panel-aviso');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'aviso' + (msg ? ' on' : '');
+  }
+  function setBusy(on, loadingText){
+    busy = !!on;
+    var loading = $('panel-loading');
+    if (loading){
+      loading.textContent = loadingText || '⏳ Carregando licenças…';
+      loading.className = 'loading' + (on ? ' on' : '');
+    }
+    ['refresh-btn','generate-btn','login-btn'].forEach(function(id){
+      var b = $(id);
+      if (b) b.disabled = busy;
+    });
+  }
+  function chipsHtml(prefix, selected){
+    var opts = [1, 7, 15, 30];
+    var html = opts.map(function(d){
+      return '<button type="button" class="chip' + (selected === d ? ' on' : '') +
+        '" data-days-prefix="' + prefix + '" data-days="' + d + '">' +
+        d + (d === 1 ? ' dia' : ' dias') + '</button>';
+    }).join('');
+    html += '<input type="number" min="1" max="30" inputmode="numeric" aria-label="Dias personalizados" ' +
+      'data-days-custom="' + prefix + '" value="' + selected + '">';
+    return html;
+  }
+  function renderChips(){
+    var create = $('create-chips');
+    if (create) create.innerHTML = chipsHtml('create', createDays);
+    var note = $('create-validade-nota');
+    if (note){
+      note.innerHTML = '⏳ Validade de <b>' + diasTxt(createDays) +
+        '</b>, contando a partir da ativação. Venceu, desativa sozinho e a pessoa precisa renovar contigo.';
+    }
+    var renew = $('renew-chips');
+    if (renew) renew.innerHTML = chipsHtml('renew', renewDays);
+    var renewBtn = $('renew-btn');
+    if (renewBtn) renewBtn.textContent = '🔄 Renovar por ' + diasTxt(renewDays);
+  }
+  function showMasterTab(tab){
+    masterTab = tab;
+    ['geral','usuarios','create'].forEach(function(t){
+      var el = $('mtab-' + t);
+      if (el) el.className = 'mtab' + (t === tab ? ' on' : '');
+    });
+    var g = $('mtab-btn-geral'), u = $('mtab-btn-usuarios');
+    if (g) g.className = tab === 'geral' ? 'on' : '';
+    if (u) u.className = tab === 'usuarios' ? 'on' : '';
+  }
+  function renderPanel(){
+    var now = Date.now();
+    var s = stats(licenses, now);
+    if ($('st-ativos')) $('st-ativos').textContent = s.active;
+    if ($('st-vencidos')) $('st-vencidos').textContent = s.expired;
+
+    var soon = expiringSoonList(licenses, now);
+    var box = $('expiring-box');
+    if (box){
+      box.style.display = soon.length ? 'block' : 'none';
+      $('expiring-list').innerHTML = soon.map(function(lic){
+        var left = daysRemaining(lic, now);
+        return '<button type="button" class="row" data-detail="' + esc(lic.codigo) + '">' +
+          '<span>👤 ' + esc(lic.nome || 'Sem nome') + '</span>' +
+          '<span class="dias">' + esc(faltamTxt(left)) + '</span></button>';
+      }).join('');
+    }
+
+    var lista = $('lista');
+    if (!lista) return;
+    if (!licenses.length){
+      lista.innerHTML = '<div class="card vazio"><span class="big">👥</span>' +
+        'Nenhum usuário ainda.<br>Quando vender o primeiro acesso, toca em ' +
+        '<b>“➕ Gerar novo usuário”</b> na aba Geral.</div>';
+      return;
+    }
+    lista.innerHTML = licenses.map(function(lic){
+      var st = statusOf(lic, now);
+      var toggleBtn;
+      if (st === 'disabled'){
+        toggleBtn = '<button class="btn" data-action="reactivate" data-code="' + esc(lic.codigo) + '">✅ Reativar</button>';
+      } else if (st === 'expired'){
+        toggleBtn = '<button class="btn" data-action="detail" data-code="' + esc(lic.codigo) + '">🔄 Renovar</button>';
+      } else {
+        toggleBtn = '<button class="btn danger" data-action="deactivate" data-code="' + esc(lic.codigo) + '">⛔ Desativar</button>';
+      }
+      return '<div class="card buyer" data-detail="' + esc(lic.codigo) + '">' +
+        '<div class="top"><div><div class="nome">' + esc(lic.nome || 'Sem nome') + '</div>' +
+        (lic.whatsapp ? '<div class="whats">📱 ' + esc(lic.whatsapp) + '</div>' : '') +
+        '</div>' + statusTag(st) + '</div>' +
+        '<div class="cod">' + esc(formatCode(lic.codigo)) + '</div>' +
+        '<div class="meta">' + validadeLinha(lic, now) +
+        '<br>Criado em <b>' + fmtDate(lic.criadoEm) + '</b>' +
+        (lic.ativadoEm ? ' · ativado em <b>' + fmtDate(lic.ativadoEm) + '</b>' : '') +
+        (lic.ultimoAcesso ? '<br>Último acesso: <b>' + fmtDateTime(lic.ultimoAcesso) + '</b>' : '') +
+        '</div>' +
+        '<div class="ver-detalhes">👆 Toca no cartão pra ver detalhes e renovar</div>' +
+        '<div class="acoes">' +
+          '<button class="btn sec" data-action="copy" data-code="' + esc(lic.codigo) + '">📋 Copiar código</button>' +
+          toggleBtn +
+        '</div></div>';
+    }).join('');
+  }
+  function findLicense(code){
+    for (var i = 0; i < licenses.length; i++){
+      if (licenses[i].codigo === code) return licenses[i];
+    }
+    return null;
+  }
+  function linha(k, v){
+    return '<div class="linha"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>';
+  }
+  function renderDetail(){
+    var modal = $('detail-modal');
+    var lic = findLicense(detailCode);
+    if (!modal || !lic){ if (modal){ modal.className = 'modal-bg'; modal.innerHTML = ''; } return; }
+    var now = Date.now();
+    var st = statusOf(lic, now);
+    var left = daysRemaining(lic, now);
+    var validadeTxt;
+    if (st === 'waiting') validadeTxt = diasTxt(clampDays(lic.dias)) + ' após ativar';
+    else validadeTxt = fmtDate(lic.venceEm) + ' (' + faltamTxt(left) + ')';
+    var toggleBtn = st === 'disabled'
+      ? '<button class="btn" data-action="reactivate" data-code="' + esc(lic.codigo) + '">✅ Reativar</button>'
+      : '<button class="btn danger" data-action="deactivate" data-code="' + esc(lic.codigo) + '">⛔ Desativar</button>';
+    var renovarNota = st === 'active'
+      ? 'Renovar <b>soma os dias</b> à validade atual — a pessoa não perde os dias que ainda tem.'
+      : st === 'waiting'
+        ? 'Renovar aumenta a validade que vai começar quando a pessoa ativar (máximo de 30 dias no total).'
+        : 'Renovar reativa o acesso com nova validade a partir de hoje.';
+    modal.innerHTML =
+      '<div class="modal"><div class="top"><div><h2>' + esc(lic.nome || 'Sem nome') + '</h2>' +
+      (lic.whatsapp ? '<div class="whats" style="color:var(--mut);font-size:13px;margin-top:2px">📱 ' + esc(lic.whatsapp) + '</div>' : '') +
+      '</div><button class="fechar" data-action="close-detail" aria-label="Fechar">✕</button></div>' +
+      '<div style="margin-top:12px">' + statusTag(st) + '</div>' +
+      '<div class="cod">' + esc(formatCode(lic.codigo)) + '</div>' +
+      '<div class="detalhe-linhas">' +
+        linha('Status', statusTag(st)) +
+        linha('Criado em', fmtDateTime(lic.criadoEm)) +
+        linha('Ativado em', lic.ativadoEm ? fmtDateTime(lic.ativadoEm) : 'ainda não') +
+        linha('Validade contratada', diasTxt(clampDays(lic.dias))) +
+        linha('Vencimento', validadeTxt) +
+        linha('Último acesso', lic.ultimoAcesso ? fmtDateTime(lic.ultimoAcesso) : '—') +
+        linha('Aparelho vinculado', lic.aparelho ? 'sim' : 'ainda não') +
+      '</div>' +
+      '<h3>🔄 Renovar licença</h3>' +
+      '<p class="hint" style="color:var(--mut);font-size:13px;line-height:1.45;margin:0 0 10px">' + renovarNota + '</p>' +
+      '<div class="chips" id="renew-chips"></div>' +
+      '<div style="height:12px"></div>' +
+      '<button class="btn" id="renew-btn" data-action="renew" data-code="' + esc(lic.codigo) + '">🔄 Renovar por ' + diasTxt(renewDays) + '</button>' +
+      '<div class="erro" id="detail-erro"></div>' +
+      '<div class="acoes">' +
+        '<button class="btn sec" data-action="copy" data-code="' + esc(lic.codigo) + '">📋 Copiar código</button>' +
+        toggleBtn +
+      '</div>' +
+      (lic.aparelho
+        ? '<div style="height:9px"></div><button class="btn sec" data-action="reset-device" data-code="' + esc(lic.codigo) + '">📱 Liberar troca de aparelho</button>' +
+          '<p class="hint" style="color:var(--mut);font-size:12.5px;line-height:1.45;margin:8px 0 0">Use se a pessoa trocou de celular: o código volta a poder ativar em outro aparelho, mantendo os dias restantes.</p>'
+        : '') +
+      '<div style="height:9px"></div>' +
+      '<button class="btn sec" data-action="close-detail">← Voltar pra lista</button>' +
+      '<div class="danger-zone">' +
+        '<div class="dz-titulo">⚠️ ZONA DE PERIGO</div>' +
+        '<button class="btn danger" data-action="delete" data-code="' + esc(lic.codigo) + '">🗑️ Excluir login</button>' +
+        '<p class="dz-hint">Apaga essa licença de vez do servidor. Não tem como desfazer.</p>' +
+      '</div>' +
+      '</div>';
+    modal.className = 'modal-bg on';
+    renderChips();
+  }
+  function openDetail(code){
+    detailCode = code;
+    renewDays = 30;
+    renderDetail();
+  }
+  function closeDetail(){
+    detailCode = null;
+    var modal = $('detail-modal');
+    if (modal){ modal.className = 'modal-bg'; modal.innerHTML = ''; }
+  }
+  function copyText(text, successMsg){
+    function done(){ toast(successMsg); }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }catch(e){ toast(text); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+  function copyCode(code){
+    var text = formatCode(code);
+    copyText(text, '📋 Código copiado: ' + text);
+  }
+  function friendlyNetworkError(err){
+    var msg = err && err.message ? err.message : '';
+    if (/failed to fetch|network|load failed/i.test(msg)){
+      return 'Sem conexão com o servidor. Confere a internet e tenta de novo.';
+    }
+    return msg || 'Algo deu errado. Tenta de novo.';
+  }
+  function loadAndRender(showLoading){
+    if (showLoading !== false) setBusy(true);
+    showPanelWarning('');
+    return listLicenses().then(function(){
+      renderPanel();
+      if (detailCode) renderDetail();
+    }).catch(function(err){
+      showPanelWarning('⚠️ ' + friendlyNetworkError(err));
+      if (/Sessão expirada/.test(err.message || '')) showLogin();
+      renderPanel();
+    }).then(function(){ setBusy(false); });
+  }
+  function showLogin(){
+    session = null;
+    saveSession();
+    closeDetail();
+    if ($('login-view')) $('login-view').hidden = false;
+    if ($('panel-view')) $('panel-view').hidden = true;
+    var aviso = $('config-aviso');
+    if (aviso) aviso.className = 'aviso' + (MASTER_EMAIL === ('EMAIL_' + 'DO_MESTRE') ? ' on' : '');
+  }
+  function showPanel(){
+    if ($('login-view')) $('login-view').hidden = true;
+    if ($('panel-view')) $('panel-view').hidden = false;
+    showMasterTab('geral');
+    renderChips();
+    renderPanel();
+    return loadAndRender(true);
+  }
+  function doLogin(){
+    var email = $('login-email').value.trim();
+    var password = $('login-senha').value;
+    showError('login-erro', '');
+    if (!email || !password){
+      showError('login-erro', 'Coloca teu e-mail e tua senha.');
+      return;
+    }
+    setBusy(true, '⏳ Entrando…');
+    signIn(email, password).then(function(){
+      $('login-senha').value = '';
+      return showPanel();
+    }).catch(function(err){
+      showError('login-erro', friendlyNetworkError(err));
+    }).then(function(){ setBusy(false); });
+  }
+  function setCreateMode(mode){
+    createMode = mode === 'teste' ? 'teste' : 'usuario';
+    var bt = $('create-mode-teste'), bu = $('create-mode-usuario');
+    if (bt) bt.className = 'modebtn' + (createMode === 'teste' ? ' on' : '');
+    if (bu) bu.className = 'modebtn' + (createMode === 'usuario' ? ' on' : '');
+    var nomeEl = $('f-nome'), whatsWrap = $('f-whats-wrap');
+    if (createMode === 'teste'){
+      if ($('create-title')) $('create-title').textContent = '🧪 Criar teste';
+      if ($('create-hint')) $('create-hint').textContent = 'Teste rapidinho: o nome já vem preenchido e não precisa de WhatsApp. É só escolher a validade e gerar o código.';
+      if ($('f-nome-label')) $('f-nome-label').textContent = 'Nome do teste';
+      if (nomeEl && !nomeEl.value.trim()) nomeEl.value = 'Teste';
+      if (whatsWrap) whatsWrap.style.display = 'none';
+      if ($('generate-btn')) $('generate-btn').textContent = '🧪 Gerar código de teste';
+    } else {
+      if ($('create-title')) $('create-title').textContent = '👤 Criar usuário';
+      if ($('create-hint')) $('create-hint').textContent = 'Vendeu? Cadastra a pessoa, escolhe a validade, gera o código e manda a mensagem pronta pra ela. A validade começa a contar quando ela ativar — e quando vencer, desativa sozinho.';
+      if ($('f-nome-label')) $('f-nome-label').textContent = 'Nome do comprador';
+      if (nomeEl && nomeEl.value.trim() === 'Teste') nomeEl.value = '';
+      if (whatsWrap) whatsWrap.style.display = '';
+      if ($('generate-btn')) $('generate-btn').textContent = 'Gerar código de ativação';
+    }
+  }
+  function doGenerate(){
+    var nome = $('f-nome').value.trim();
+    var whats = createMode === 'teste' ? '' : $('f-whats').value.trim();
+    showError('create-erro', '');
+    var validationError = validateCreateInput(createMode, nome, whats);
+    if (validationError){
+      showError('create-erro', validationError);
+      if (createMode !== 'teste' && !nome) $('f-nome').focus();
+      else if (createMode !== 'teste') $('f-whats').focus();
+      return;
+    }
+    setBusy(true, '⏳ Gerando código…');
+    createLicense({ mode: createMode, nome: nome, whatsapp: whats, dias: createDays }).then(function(lic){
+      $('gerado-cod').textContent = formatCode(lic.codigo);
+      $('gerado').className = 'gerado on';
+      if (createMode === 'usuario'){
+        lastGeneratedMessage = buildClientMessage(lic);
+        $('gerado-msg').textContent = lastGeneratedMessage;
+        $('gerado-msg-wrap').className = 'msgpronta on';
+        $('copy-message-btn').style.display = '';
+      } else {
+        lastGeneratedMessage = '';
+        $('gerado-msg-wrap').className = 'msgpronta';
+        $('copy-message-btn').style.display = 'none';
+      }
+      toast(createMode === 'teste' ? '🧪 Teste gerado!' : '✅ Usuário gerado: ' + lic.nome);
+      return loadAndRender(false);
+    }).catch(function(err){
+      showError('create-erro', friendlyNetworkError(err));
+    }).then(function(){ setBusy(false); });
+  }
+  function afterAction(message){
+    toast(message);
+    return loadAndRender(false);
+  }
+  function handleAction(action, code){
+    var lic = findLicense(code);
+    if (action === 'copy'){ copyCode(code); return; }
+    if (action === 'detail'){ openDetail(code); return; }
+    if (action === 'close-detail'){ closeDetail(); return; }
+    if (!lic) return;
+    if (action === 'deactivate'){
+      if (!confirm('Desativar o acesso de ' + (lic.nome || 'este comprador') + '?\n\nO app dele vai travar na próxima vez que abrir.')) return;
+      setBusy(true, '⏳ Desativando…');
+      setDisabled(lic, true).then(function(){
+        return afterAction('⛔ Acesso desativado: ' + (lic.nome || formatCode(code)));
+      }).catch(function(err){
+        showError('detail-erro', friendlyNetworkError(err));
+        showPanelWarning('⚠️ ' + friendlyNetworkError(err));
+      }).then(function(){ setBusy(false); });
+    } else if (action === 'reactivate'){
+      setBusy(true, '⏳ Reativando…');
+      setDisabled(lic, false).then(function(){
+        return afterAction('✅ Acesso reativado: ' + (lic.nome || formatCode(code)));
+      }).catch(function(err){
+        showError('detail-erro', friendlyNetworkError(err));
+        showPanelWarning('⚠️ ' + friendlyNetworkError(err));
+      }).then(function(){ setBusy(false); });
+    } else if (action === 'renew'){
+      setBusy(true, '⏳ Renovando…');
+      renewLicense(lic, renewDays).then(function(){
+        return afterAction('🔄 Licença renovada por ' + diasTxt(renewDays) + ': ' + (lic.nome || formatCode(code)));
+      }).catch(function(err){
+        showError('detail-erro', friendlyNetworkError(err));
+      }).then(function(){ setBusy(false); });
+    } else if (action === 'reset-device'){
+      if (!confirm('Liberar troca de aparelho para ' + (lic.nome || 'este comprador') + '?\n\nO código vai poder ativar em outro celular, mantendo os dias restantes.')) return;
+      setBusy(true, '⏳ Liberando aparelho…');
+      resetDevice(lic).then(function(){
+        return afterAction('📱 Troca de aparelho liberada: ' + (lic.nome || formatCode(code)));
+      }).catch(function(err){
+        showError('detail-erro', friendlyNetworkError(err));
+      }).then(function(){ setBusy(false); });
+    } else if (action === 'delete'){
+      var nome = lic.nome || 'este comprador';
+      if (!confirm('Excluir o login de ' + nome + ' (' + formatCode(code) + ')?\n\n' +
+        'Isso apaga a licença de vez e NÃO tem como desfazer. ' +
+        'Se a pessoa ainda tiver o app instalado, o acesso dela deixa de validar e o app vai travar.')) return;
+      setBusy(true, '⏳ Excluindo login…');
+      deleteLicense(code).then(function(){
+        licenses = licenses.filter(function(l){ return l.codigo !== code; });
+        closeDetail();
+        renderPanel();
+        toast('🗑️ Login excluído: ' + nome);
+        return loadAndRender(false);
+      }).catch(function(err){
+        showError('detail-erro', friendlyNetworkError(err));
+        showPanelWarning('⚠️ ' + friendlyNetworkError(err));
+      }).then(function(){ setBusy(false); });
+    }
+  }
+  function init(){
+    loadSession();
+    renderChips();
+    var aviso = $('config-aviso');
+    if (aviso) aviso.className = 'aviso' + (MASTER_EMAIL === ('EMAIL_' + 'DO_MESTRE') ? ' on' : '');
+
+    $('login-btn').addEventListener('click', doLogin);
+    $('login-senha').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') doLogin(); });
+    $('login-email').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') $('login-senha').focus(); });
+    $('logout-btn').addEventListener('click', showLogin);
+    $('refresh-btn').addEventListener('click', function(){ loadAndRender(true); });
+    $('mtab-btn-geral').addEventListener('click', function(){ showMasterTab('geral'); });
+    $('mtab-btn-usuarios').addEventListener('click', function(){ showMasterTab('usuarios'); });
+    $('open-create-btn').addEventListener('click', function(){
+      $('gerado').className = 'gerado';
+      lastGeneratedMessage = '';
+      showError('create-erro', '');
+      setCreateMode(createMode);
+      showMasterTab('create');
+    });
+    $('create-mode-teste').addEventListener('click', function(){ setCreateMode('teste'); });
+    $('create-mode-usuario').addEventListener('click', function(){ setCreateMode('usuario'); });
+    $('copy-message-btn').addEventListener('click', function(){
+      if (lastGeneratedMessage) copyText(lastGeneratedMessage, '💬 Mensagem copiada! É só colar pro cliente.');
+    });
+    $('create-back-btn').addEventListener('click', function(){ showMasterTab('geral'); });
+    $('generate-btn').addEventListener('click', doGenerate);
+    $('copy-generated-btn').addEventListener('click', function(){
+      copyCode($('gerado-cod').textContent);
+    });
+    $('generated-users-btn').addEventListener('click', function(){ showMasterTab('usuarios'); });
+    $('generated-home-btn').addEventListener('click', function(){ showMasterTab('geral'); });
+
+    document.addEventListener('click', function(ev){
+      var chip = ev.target.closest ? ev.target.closest('[data-days-prefix]') : null;
+      if (chip){
+        var prefix = chip.getAttribute('data-days-prefix');
+        var days = clampDays(chip.getAttribute('data-days'));
+        if (prefix === 'create') createDays = days; else renewDays = days;
+        renderChips();
+        return;
+      }
+      var actionBtn = ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (actionBtn){
+        ev.stopPropagation();
+        handleAction(actionBtn.getAttribute('data-action'), actionBtn.getAttribute('data-code'));
+        return;
+      }
+      var detail = ev.target.closest ? ev.target.closest('[data-detail]') : null;
+      if (detail) openDetail(detail.getAttribute('data-detail'));
+    });
+    document.addEventListener('input', function(ev){
+      var custom = ev.target.getAttribute && ev.target.getAttribute('data-days-custom');
+      if (!custom) return;
+      var days = clampDays(ev.target.value);
+      if (custom === 'create') createDays = days; else renewDays = days;
+      // Não re-renderiza os chips enquanto digita, para não perder o foco.
+      var note = $('create-validade-nota');
+      if (custom === 'create' && note){
+        note.innerHTML = '⏳ Validade de <b>' + diasTxt(createDays) +
+          '</b>, contando a partir da ativação. Venceu, desativa sozinho e a pessoa precisa renovar contigo.';
+      }
+      var renewBtn = $('renew-btn');
+      if (custom === 'renew' && renewBtn) renewBtn.textContent = '🔄 Renovar por ' + diasTxt(renewDays);
+    });
+    document.addEventListener('change', function(ev){
+      var custom = ev.target.getAttribute && ev.target.getAttribute('data-days-custom');
+      if (custom) renderChips();
+    });
+    $('detail-modal').addEventListener('click', function(ev){
+      if (ev.target === $('detail-modal')) closeDetail();
+    });
+
+    if (session){
+      showPanel();
+    } else {
+      showLogin();
+    }
+  }
+
+  if (typeof document !== 'undefined' && document.getElementById && document.getElementById('app')){
+    init();
+  }
+
+  return {
+    FIREBASE_CONFIG: FIREBASE_CONFIG,
+    MASTER_EMAIL: MASTER_EMAIL,
+    clampDays: clampDays,
+    normalizeCode: normalizeCode,
+    formatCode: formatCode,
+    generateCode: generateCode,
+    calendarDaysBetween: calendarDaysBetween,
+    statusOf: statusOf,
+    daysRemaining: daysRemaining,
+    stats: stats,
+    expiringSoonList: expiringSoonList,
+    encodeFields: encodeFields,
+    decodeDoc: decodeDoc,
+    signIn: signIn,
+    refreshSession: refreshSession,
+    listLicenses: listLicenses,
+    getLicense: getLicense,
+    createLicense: createLicense,
+    formatWhatsAppNumber: formatWhatsAppNumber,
+    validateCreateInput: validateCreateInput,
+    buildClientMessage: buildClientMessage,
+    patchLicense: patchLicense,
+    renewPatch: renewPatch,
+    renewLicense: renewLicense,
+    setDisabled: setDisabled,
+    resetDevicePatch: resetDevicePatch,
+    resetDevice: resetDevice,
+    deleteLicense: deleteLicense,
+    _setSession: function(s){ session = s; },
+    _getSession: function(){ return session; },
+    _setLicenses: function(list){ licenses = list; },
+    _getLicenses: function(){ return licenses; }
+  };
+})();
+/* PAINEL LOGIC END */
+</script>
+</body>
+</html>
